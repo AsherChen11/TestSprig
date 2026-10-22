@@ -1,0 +1,4 @@
+# Pinned P0 dependencies; Python 3.12
+openai==3.26.1
+pytest==9.1.1
+coverage==7.16.2
