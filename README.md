@@ -39,3 +39,13 @@ The current scope is a simple standalone Python file. Resolving imports and depe
 ```
 
 No API key or network request is needed for these tests.
+
+## P0 collaboration contract
+
+Before implementing the remaining modules, follow the public signatures, data
+types, stopping rules, and file ownership in [the interface contract](docs/interface_contract.md).
+Import shared types from `testsprig.contracts`. Contract checks run with the same
+pytest command above; agent implementation and integration checks remain pending.
+Continue using `load_target` and `TargetSource` from `testsprig.target`; the
+contract does not introduce a replacement target type. The document assigns
+the five workstreams and defines the shared boundaries for parallel development.
