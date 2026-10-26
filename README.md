@@ -1,6 +1,8 @@
 # TestSprig
 
-TestSprig is a planned single-agent tool for generating Python unit tests and improving them with execution feedback. This branch contains the **P0 foundation**, plus coverage reporting and result persistence: an importable package, single-file target validation, shared result types, and a small example. It does not yet generate or run tests for a target, call an LLM, or provide a command-line workflow.
+TestSprig is a single-agent tool for generating Python unit tests and improving them with execution feedback. It uses an LLM to generate pytest tests, executes them, and revises tests based on execution errors. The system also collects code coverage and saves generated tests and results for inspection.
+
+The **P0 MVP** supports standalone Python files. Support for larger repositories and formal evaluation against real bugs is planned for future development.
 
 ## Requirements
 
@@ -15,6 +17,71 @@ python -m venv .venv
 ```
 
 On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`.
+
+## Configuration
+
+TestSprig uses an OpenAI-compatible API to generate tests. Set the following environment variables before running the agent.
+
+| Variable | Description | Required |
+|---|---|---|
+| `TESTSPRIG_MODEL` | Model name | Yes |
+| `OPENAI_API_KEY` | API key for the model provider | Yes |
+| `OPENAI_BASE_URL` | Custom API endpoint | No |
+| `TESTSPRIG_MODEL_TIMEOUT_SECONDS` | Model request timeout (default: 60 seconds) | No |
+
+For example, in Windows PowerShell:
+
+```powershell
+$env:TESTSPRIG_MODEL = "gpt-4.1-mini"
+$env:OPENAI_API_KEY = "your-api-key"
+```
+
+On macOS or Linux, use `export TESTSPRIG_MODEL="gpt-4.1-mini"` and `export OPENAI_API_KEY="your-api-key"` instead.
+
+Replace `your-api-key` with your actual API key. The model name is just an example. Do not commit API keys or other secrets to GitHub.
+
+These environment variables apply to the current terminal session.
+
+## Usage
+
+From the repository root, run:
+
+```powershell
+.venv\Scripts\python run_agent.py examples/quicksort.py
+```
+
+TestSprig reads the target file, generates pytest tests, and executes them. If the tests cannot run successfully, the agent can revise them up to two times based on execution feedback.
+
+The default test execution timeout is 60 seconds per attempt, with a maximum of two revisions.
+
+The CLI returns exit code 0 when the tests pass, 1 when tests fail, and 2 for other errors. If a generated test fails, the agent stops and keeps the failing test for inspection, since it may indicate a bug in the target code.
+
+## Output
+
+Each run creates a unique directory under `runs/`:
+
+```text
+runs/
+└── run_<unique-id>/
+    ├── result.json
+    ├── attempt_0/
+    │   ├── test_generated.py
+    │   ├── attempt.json
+    │   └── .coverage
+    ├── attempt_1/
+    │   └── ...
+    └── attempt_2/
+        └── ...
+```
+
+- `test_generated.py`: The generated pytest tests.
+- `attempt.json`: The prompt, generation result, execution feedback, and coverage for one attempt.
+- `result.json`: The final stopping reason, configuration, attempts, elapsed time, and token/API usage.
+- `.coverage`: Coverage data collected during test execution.
+
+Attempts 1 and 2 are created only if revisions are needed. Generated test files and coverage data may be absent if generation or execution fails.
+
+The `runs/` directory is Git-ignored.
 
 ## Validate a target
 
@@ -32,33 +99,19 @@ print(target.definitions)
 
 The current scope is a simple standalone Python file. Resolving imports and dependencies across a repository is outside this foundation. Generated tests will later be written under the Git-ignored `runs/` directory. Run generated code only in a trusted or isolated environment.
 
-## Coverage reporting and saved results (part 4)
+## Run tests
 
-`testsprig.coverage_report.read_coverage(target=..., execution=...)` reads the
-coverage data path in an `ExecutionResult` and returns target-only line coverage.
-It does not execute the target. Missing or unusable data returns `percent=None`
-with an explanation; an unexecuted target with executable statements has 0%.
-
-`testsprig.results.save_attempt(attempt_dir=..., attempt=...)` writes
-`attempt.json`, and `save_result(run_dir=..., result=...)` writes `result.json`.
-Pass the shared result types and existing, absolute `Path` directories. The
-writers return the output path, preserve all feedback and unknown token counts,
-and publish complete UTF-8 JSON files atomically without overwriting existing
-output. Filesystem errors propagate to the caller. Publication uses a hard link
-from a temporary file in the same directory, so the output filesystem must
-support hard links.
-
-These functions are ready for the agent's `coverage_reader`, `attempt_writer`,
-and `result_writer` dependencies. The runner remains responsible for creating
-`test_generated.py` and `.coverage`; the CLI and agent create the directories.
-
-## Run the tests
+Run the project's automated tests:
 
 ```powershell
 .venv\Scripts\python -m pytest -q
 ```
 
-No API key or network request is needed for these tests.
+On macOS or Linux, use `.venv/bin/python` instead.
+
+The tests cover target validation, shared data contracts, model configuration, test execution, coverage reporting, result persistence, and agent/CLI behavior.
+
+Most tests use fake or mocked dependencies and do not require an API key or network access.
 
 ## P0 collaboration contract
 
