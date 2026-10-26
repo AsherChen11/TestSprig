@@ -65,7 +65,7 @@ def generate_tests(*, prompt: str, config: ModelConfig) -> GenerationResult:
         test_code = _strip_fences(content) if isinstance(content, str) else ""
         test_code = test_code or None
         error = None if test_code else "The model returned no test code."
-    except OpenAIError as exc:
+    except (OpenAIError, ValueError) as exc:  # ValueError: a body that is not valid JSON
         test_code, error = None, _sanitize(f"{type(exc).__name__}: {exc}", api_key)
 
     if not requested:
