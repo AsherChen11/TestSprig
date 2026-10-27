@@ -1,4 +1,4 @@
-"""Exercise generated tests through the real pytest subprocess on WSL/Linux."""
+"""Exercise generated tests through the real pytest subprocess."""
 
 import os
 import sys
@@ -191,9 +191,27 @@ def test_does_not_overwrite_existing_generated_test(target: TargetSource, attemp
     assert existing.read_bytes() == b"existing test\n"
 
 
+@pytest.mark.parametrize(
+    "assignment_delay",
+    [
+        0.0,
+        pytest.param(0.5, marks=pytest.mark.skipif(os.name != "nt", reason="Windows Job assignment.")),
+    ],
+    ids=["normal", "delayed-windows-job"],
+)
 def test_timeout_cleans_descendant_and_preserves_output(
     target: TargetSource, attempt_dir: Path, tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch, assignment_delay: float,
 ) -> None:
+    if assignment_delay:
+        assign = test_runner._WindowsJob.assign
+
+        def delayed_assign(job: test_runner._WindowsJob, pid: int) -> None:
+            time.sleep(assignment_delay)
+            assign(job, pid)
+
+        monkeypatch.setattr(test_runner._WindowsJob, "assign", delayed_assign)
+
     ready = tmp_path / "child-ready"
     survived = tmp_path / "child-survived"
     deadline = time.time() + 5.0
