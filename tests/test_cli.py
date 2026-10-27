@@ -1,3 +1,4 @@
+
 """Tests for the TestSprig command-line interface."""
 
 import sys
@@ -8,10 +9,16 @@ import pytest
 
 import run_agent
 from testsprig.contracts import (
+    AttemptResult,
+    CoverageResult,
+    ExecutionResult,
+    GenerationResult,
     ModelConfig,
     RunConfig,
     RunResult,
     StopReason,
+    TestStatus,
+    TokenUsage,
 )
 
 
@@ -42,15 +49,86 @@ def fake_agent(monkeypatch):
 
 
 def make_result(target, run_dir, reason=StopReason.PASSED):
-    """Create a minimal RunResult for CLI tests."""
+    """Create a valid fake RunResult for CLI tests."""
+    config = RunConfig(
+        model=ModelConfig(model="test-model"),
+        test_timeout_seconds=60,
+        max_revisions=2,
+    )
+
+    attempts = []
+    count = 3 if reason == StopReason.MAX_REVISIONS else 1
+
+    for index in range(count):
+        if reason == StopReason.MODEL_ERROR:
+            generation = GenerationResult(
+                test_code=None,
+                error="Fake model error",
+                elapsed_seconds=0.1,
+                api_calls=0,
+                usage=TokenUsage(input_tokens=0, output_tokens=0),
+            )
+            execution = None
+            coverage = None
+
+        else:
+            generation = GenerationResult(
+                test_code="def test_example():\n    assert True\n",
+                error=None,
+                elapsed_seconds=0.1,
+                api_calls=0,
+                usage=TokenUsage(input_tokens=0, output_tokens=0),
+            )
+
+            if reason == StopReason.TEST_FAILED:
+                status = TestStatus.FAILED
+                exit_code = 1
+            elif reason == StopReason.RUNNER_ERROR:
+                status = TestStatus.RUNNER_ERROR
+                exit_code = None
+            elif reason == StopReason.MAX_REVISIONS:
+                status = TestStatus.EXECUTION_ERROR
+                exit_code = 2
+            else:
+                status = TestStatus.PASSED
+                exit_code = 0
+
+            execution = ExecutionResult(
+                status=status,
+                test_path=run_dir / f"attempt_{index}" / "test_generated.py",
+                exit_code=exit_code,
+                stdout="",
+                stderr="",
+                elapsed_seconds=0.1,
+                detail=(
+                    "Fake runner error"
+                    if status == TestStatus.RUNNER_ERROR
+                    else None
+                ),
+            )
+
+            if reason == StopReason.COVERAGE_ERROR:
+                coverage = CoverageResult(
+                    percent=None,
+                    unavailable_reason="Fake unavailable coverage",
+                )
+            else:
+                coverage = CoverageResult(percent=100.0)
+
+        attempts.append(
+            AttemptResult(
+                index=index,
+                prompt="Generate pytest tests.",
+                generation=generation,
+                execution=execution,
+                coverage=coverage,
+            )
+        )
+
     return RunResult(
         target_path=target.resolve(),
-        config=RunConfig(
-            model=ModelConfig(model="test-model"),
-            test_timeout_seconds=60,
-            max_revisions=2,
-        ),
-        attempts=(),
+        config=config,
+        attempts=tuple(attempts),
         stopping_reason=reason,
         elapsed_seconds=0.5,
     )
@@ -220,7 +298,7 @@ def test_result_output(setup_cli, fake_agent, capsys):
 
     output = capsys.readouterr().out
 
-    assert "Stopping reason:" in output
-    assert "Total attempts: 0" in output
+    assert "Stopping reason: passed" in output
+    assert "Total attempts: 1" in output
     assert "Elapsed time: 0.50s" in output
     assert "Results saved to:" in output
