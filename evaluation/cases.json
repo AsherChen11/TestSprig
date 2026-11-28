@@ -1,0 +1,1432 @@
+{
+  "schema_version": 1,
+  "description": "Buggy/fixed version pairs for the TestSprig evaluation. Fields are documented in evaluation/README.md. The reference tests, the fix commit's diff and bug_note are for verification and analysis only; never put them in a generation prompt.",
+  "cases": [
+    {
+      "id": "tqdm-1",
+      "pilot": true,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "tqdm",
+        "bug_id": 1
+      },
+      "repository": "https://github.com/tqdm/tqdm.git",
+      "buggy_commit": "8cc777fe8401a05d07f2c97e65d15e4460feab88",
+      "fixed_commit": "c0dcf39b046d1b4ff6de14ac99ad9a1b10487512",
+      "target": {
+        "file": "tqdm/contrib/__init__.py",
+        "symbol": "tenumerate",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pynose==1.5.5"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tqdm/tests/tests_contrib.py"
+        ],
+        "node_ids": [
+          "tqdm/tests/tests_contrib.py::test_enumerate"
+        ]
+      },
+      "excluded_from_context": [
+        "tqdm/tests/tests_contrib.py"
+      ],
+      "bug_note": "The start argument is passed to tqdm instead of enumerate, so tenumerate(it, 42) does not count from 42."
+    },
+    {
+      "id": "youtube-dl-3",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 3
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "f5469da9e6e259c1690c7ef54f1da1c19f65036f",
+      "fixed_commit": "95f3f7c20a05e7ac490e768b8470b20538ef8581",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "unescapeHTML",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_unescape_html"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "The entity pattern can start at one '&' and run across another, so text such as '&a&quot;' is decoded incorrectly."
+    },
+    {
+      "id": "youtube-dl-11",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 11
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "b568561eba6f4aceb87419e21aba11567c5de7da",
+      "fixed_commit": "348c6bf1c1a00eec323d6e21ff7b9b12699afe04",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "str_to_int",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_str_to_int"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "A value that is already an int raises TypeError instead of being returned unchanged."
+    },
+    {
+      "id": "youtube-dl-13",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 13
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "6945b9e78f38284eb4e440b7badea2fc60b66c2f",
+      "fixed_commit": "fad4ceb53404227f471af2f3544c4c14a5df4acb",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "urljoin",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_urljoin"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "Absolute URLs with schemes other than http(s), such as rtmp://, are not recognized as absolute and are not returned unchanged."
+    },
+    {
+      "id": "youtube-dl-17",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 17
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "4bf22f7a1014c55e3358b5a419945071b152eafc",
+      "fixed_commit": "5b232f46dcbdc805507c02edd4fd598f31d544d5",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "cli_bool_option",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_cli_bool_option"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "A parameter missing from params raises AssertionError instead of producing no command-line option."
+    },
+    {
+      "id": "youtube-dl-43",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 43
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "cecaaf3f58ad9f544dbb79af1e565d9353fa2b2d",
+      "fixed_commit": "d6c7a367e88096bb17e323954002c084477fe908",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "url_basename",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_url_basename"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "URLs with more than one directory level return an empty basename."
+    },
+    {
+      "id": "youtube-dl-1",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 1
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "99036a1298089068dcf80c0985bfcc3f8c24f281",
+      "fixed_commit": "1cc47c667419e0eadc0a6989256ab7b276852adf",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "match_str",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_match_str"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "A boolean field that is False satisfies a presence filter such as 'is_live' (and fails '!is_live'), because only None is treated as missing."
+    },
+    {
+      "id": "youtube-dl-5",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 5
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "b02b960c6bba834d9e7199ac53430c7933079dc8",
+      "fixed_commit": "7dc2a74e0ac9cfa74cc9de6f586ffd5cc8bac0d9",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "unified_timestamp",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_unified_timestamps"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "Some date formats with PM, such as 'May 16, 2016 11:15 PM', raise AttributeError instead of returning a timestamp."
+    },
+    {
+      "id": "youtube-dl-20",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 20
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "b6c9fe416243373bcb59eb8aa5ef0baca8f3c97c",
+      "fixed_commit": "609ff8ca19f1c4c168a81121074b91cc0f0d4c47",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "get_element_by_attribute",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_get_element_by_attribute"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "Elements that also have an attribute without a value, such as <div itemprop>, are not found."
+    },
+    {
+      "id": "youtube-dl-29",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 29
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "c514b0ec655b23e7804eb18df04daa863d973f32",
+      "fixed_commit": "6a750402787dfc1f39a9ad347f2d78ae1c94c52c",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "unified_strdate",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_unified_dates"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "An unparseable date returns the string 'None' instead of None."
+    },
+    {
+      "id": "youtube-dl-37",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "youtube-dl",
+        "bug_id": 37
+      },
+      "repository": "https://github.com/ytdl-org/youtube-dl.git",
+      "buggy_commit": "98b7cf1acefe398f792ca6ff4c5f84f1b7785fcb",
+      "fixed_commit": "676eb3f2dd542be3e84780b18388253382d3e465",
+      "target": {
+        "file": "youtube_dl/utils.py",
+        "symbol": "uppercase_escape",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_utils.py"
+        ],
+        "node_ids": [
+          "test/test_utils.py::TestUtil::test_uppercase_escpae"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_utils.py"
+      ],
+      "bug_note": "Calls str.decode, which does not exist on Python 3, so any \\U escape raises AttributeError."
+    },
+    {
+      "id": "tqdm-9",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "tqdm",
+        "bug_id": 9
+      },
+      "repository": "https://github.com/tqdm/tqdm.git",
+      "buggy_commit": "9da1d5d116aec7a23d8f6dc22d5e23ecb1c40a7c",
+      "fixed_commit": "d877c1dfb4739852105f7b967a8fceb869ac5042",
+      "target": {
+        "file": "tqdm/_tqdm.py",
+        "symbol": "format_sizeof",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pynose==1.5.5"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tqdm/tests/tests_tqdm.py"
+        ],
+        "node_ids": [
+          "tqdm/tests/tests_tqdm.py::test_si_format"
+        ]
+      },
+      "excluded_from_context": [
+        "tqdm/tests/tests_tqdm.py"
+      ],
+      "bug_note": "Values just below a unit boundary keep two decimals after rounding up, so 9999 is shown as '10.00K' instead of '10.0K'. The fixed commit also changes tqdm.__len__; only test_si_format, which covers format_sizeof, is used."
+    },
+    {
+      "id": "black-17",
+      "pilot": false,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "black",
+        "bug_id": 17
+      },
+      "repository": "https://github.com/psf/black.git",
+      "buggy_commit": "bbc09a4f013f2a584f143f3f5e3f76f6082367d4",
+      "fixed_commit": "7fc6ce990669464f5172b63fafa3724f5f308be3",
+      "target": {
+        "file": "black.py",
+        "symbol": "lib2to3_parse",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "click==8.1.7",
+          "attrs==23.2.0",
+          "appdirs==1.4.4"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_black.py"
+        ],
+        "node_ids": [
+          "tests/test_black.py::BlackTestCase::test_empty"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_black.py"
+      ],
+      "bug_note": "Formatting an empty file raises IndexError instead of returning an empty string. The fix also adds an empty-input guard to decode_bytes."
+    },
+    {
+      "id": "cachetools-bcf9e817",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "cachetools",
+        "fix_commit_url": "https://github.com/tkem/cachetools/commit/bcf9e8176ebe16da58751fce971c98ffe045ede1"
+      },
+      "repository": "https://github.com/tkem/cachetools.git",
+      "buggy_commit": "eadb91cc9d54a57d6738386bc5c575ff3c7d22ec",
+      "fixed_commit": "bcf9e8176ebe16da58751fce971c98ffe045ede1",
+      "target": {
+        "file": "src/cachetools/__init__.py",
+        "symbol": "RRCache.popitem",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_rr.py"
+        ],
+        "node_ids": [
+          "tests/test_rr.py::RRCacheTest::test_rr_popitem_empty_custom_choice"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_rr.py"
+      ],
+      "bug_note": "popitem() on an empty RRCache with a custom choice function raises that function's error (here ValueError) instead of KeyError."
+    },
+    {
+      "id": "parse-ba6803d5",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "parse",
+        "fix_commit_url": "https://github.com/r1chardj0n3s/parse/commit/ba6803d57179a4b026c8ed51d970156653153b62"
+      },
+      "repository": "https://github.com/r1chardj0n3s/parse.git",
+      "buggy_commit": "738447715c76f8ebc460b33320307faccafbc599",
+      "fixed_commit": "ba6803d57179a4b026c8ed51d970156653153b62",
+      "target": {
+        "file": "parse.py",
+        "symbol": "date_convert",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_bugs.py"
+        ],
+        "node_ids": [
+          "tests/test_bugs.py::test_microsecond_precision_issue162"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_bugs.py"
+      ],
+      "bug_note": "Fractional seconds are converted through float, so '.501902' becomes 501901 microseconds."
+    },
+    {
+      "id": "parse-19689cf5",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "parse",
+        "fix_commit_url": "https://github.com/r1chardj0n3s/parse/commit/19689cf5b4e0b025821be2e59e0bff0ab5977361"
+      },
+      "repository": "https://github.com/r1chardj0n3s/parse.git",
+      "buggy_commit": "27db6b3498aeee80aa87c083dda76f2df2d87fa4",
+      "fixed_commit": "19689cf5b4e0b025821be2e59e0bff0ab5977361",
+      "target": {
+        "file": "parse.py",
+        "symbol": "findall",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test_parse.py"
+        ],
+        "node_ids": [
+          "test_parse.py::TestFindall::test_case_sensitivity"
+        ]
+      },
+      "excluded_from_context": [
+        "test_parse.py"
+      ],
+      "bug_note": "findall builds a new Parser without case_sensitive, so case_sensitive=True is ignored."
+    },
+    {
+      "id": "semver-c4dbbc3f",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "python-semver",
+        "fix_commit_url": "https://github.com/python-semver/python-semver/commit/c4dbbc3f9eed39bdbbf46c3a20d8ce808e7f7a09"
+      },
+      "repository": "https://github.com/python-semver/python-semver.git",
+      "buggy_commit": "20f6b1645cb990cfd87c8217157db1ebafe9bb28",
+      "fixed_commit": "c4dbbc3f9eed39bdbbf46c3a20d8ce808e7f7a09",
+      "target": {
+        "file": "semver.py",
+        "symbol": "compare",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/semver_test.py"
+        ],
+        "node_ids": [
+          "tests/semver_test.py::TestSemver::test_prerelease_order"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/semver_test.py"
+      ],
+      "bug_note": "Prerelease parts are compared with a natural sort instead of SemVer's dot-separated rules, so 1.2.3-rc2 sorts before 1.2.3-rc10."
+    },
+    {
+      "id": "toolz-d2eba037",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "toolz",
+        "fix_commit_url": "https://github.com/pytoolz/toolz/commit/d2eba0374a452c2b18fe188b04527e22bda3548c"
+      },
+      "repository": "https://github.com/pytoolz/toolz.git",
+      "buggy_commit": "55ce42dc3b6f786ed9d4e38633cc5cfe3622a526",
+      "fixed_commit": "d2eba0374a452c2b18fe188b04527e22bda3548c",
+      "target": {
+        "file": "toolz/itertoolz.py",
+        "symbol": "interpose",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "toolz/tests/test_itertoolz.py"
+        ],
+        "node_ids": [
+          "toolz/tests/test_itertoolz.py::test_interpose_empty"
+        ]
+      },
+      "excluded_from_context": [
+        "toolz/tests/test_itertoolz.py"
+      ],
+      "bug_note": "Iterating interpose(sep, []) raises StopIteration instead of producing nothing."
+    },
+    {
+      "id": "toolz-a69f8a5c",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "toolz",
+        "fix_commit_url": "https://github.com/pytoolz/toolz/commit/a69f8a5c9d80b193fce84f5f126d09f4d3108338"
+      },
+      "repository": "https://github.com/pytoolz/toolz.git",
+      "buggy_commit": "c789e3cff7887f64a259d1364c589e827f59a654",
+      "fixed_commit": "a69f8a5c9d80b193fce84f5f126d09f4d3108338",
+      "target": {
+        "file": "toolz/itertoolz.py",
+        "symbol": "accumulate",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "toolz/tests/test_itertoolz.py"
+        ],
+        "node_ids": [
+          "toolz/tests/test_itertoolz.py::test_accumulate"
+        ]
+      },
+      "excluded_from_context": [
+        "toolz/tests/test_itertoolz.py"
+      ],
+      "bug_note": "accumulate on an empty sequence without an initial value raises StopIteration instead of producing nothing."
+    },
+    {
+      "id": "boltons-1e61524a",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "boltons",
+        "fix_commit_url": "https://github.com/mahmoud/boltons/commit/1e61524a798ea73632029a013a7686036d5c126f"
+      },
+      "repository": "https://github.com/mahmoud/boltons.git",
+      "buggy_commit": "55dfe5077bcb5fa76611b5f2a557ea6c442ad87c",
+      "fixed_commit": "1e61524a798ea73632029a013a7686036d5c126f",
+      "target": {
+        "file": "boltons/strutils.py",
+        "symbol": "singularize",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_strutils.py"
+        ],
+        "node_ids": [
+          "tests/test_strutils.py::test_singularize_double_s"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_strutils.py"
+      ],
+      "bug_note": "Words ending in 'ss', such as 'glass', lose their final 's'."
+    },
+    {
+      "id": "boltons-766b5547",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "boltons",
+        "fix_commit_url": "https://github.com/mahmoud/boltons/commit/766b5547392fe8d54c1e000098499dc556bb5cb7"
+      },
+      "repository": "https://github.com/mahmoud/boltons.git",
+      "buggy_commit": "8a2a93d8213e1fa4da30c8167ab1a18caad17a17",
+      "fixed_commit": "766b5547392fe8d54c1e000098499dc556bb5cb7",
+      "target": {
+        "file": "boltons/strutils.py",
+        "symbol": "bytes2human",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_strutils.py"
+        ],
+        "node_ids": [
+          "tests/test_strutils.py::test_bytes2human"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_strutils.py"
+      ],
+      "bug_note": "Exactly 1024 bytes is shown as '1024B' instead of '1K'."
+    },
+    {
+      "id": "boltons-4aa77cdd",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "boltons",
+        "fix_commit_url": "https://github.com/mahmoud/boltons/commit/4aa77cddb5d06def130df6f09aefab4018fa487c"
+      },
+      "repository": "https://github.com/mahmoud/boltons.git",
+      "buggy_commit": "3970a80f63807392e512340c25dc2db473bcba70",
+      "fixed_commit": "4aa77cddb5d06def130df6f09aefab4018fa487c",
+      "target": {
+        "file": "boltons/iterutils.py",
+        "symbol": "split_iter",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_iterutils.py"
+        ],
+        "node_ids": [
+          "tests/test_iterutils.py::TestSplit::test_maxsplit_zero_returns_unsplit_values"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_iterutils.py"
+      ],
+      "bug_note": "With maxsplit=0, the input itself is wrapped in a list ([src]) instead of being converted to a list of its items."
+    },
+    {
+      "id": "more-itertools-f51a53bf",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "more-itertools",
+        "fix_commit_url": "https://github.com/more-itertools/more-itertools/commit/f51a53bfd2fe9504063a33ef5f4a73e30d82d0e2"
+      },
+      "repository": "https://github.com/more-itertools/more-itertools.git",
+      "buggy_commit": "5d946b3590bfe92f1465c1b9b9830dd434745c84",
+      "fixed_commit": "f51a53bfd2fe9504063a33ef5f4a73e30d82d0e2",
+      "target": {
+        "file": "more_itertools/more.py",
+        "symbol": "interleave_evenly",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_more.py"
+        ],
+        "node_ids": [
+          "tests/test_more.py::InterleaveEvenlyTests::test_no_iterables"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_more.py"
+      ],
+      "bug_note": "interleave_evenly([]) raises IndexError instead of producing nothing."
+    },
+    {
+      "id": "more-itertools-edb3346f",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "more-itertools",
+        "fix_commit_url": "https://github.com/more-itertools/more-itertools/commit/edb3346f835ca917efbfda5e2d6664ab952da369"
+      },
+      "repository": "https://github.com/more-itertools/more-itertools.git",
+      "buggy_commit": "247e15b3a489d5805375c95dfa79486c9bd0eb1b",
+      "fixed_commit": "edb3346f835ca917efbfda5e2d6664ab952da369",
+      "target": {
+        "file": "more_itertools/more.py",
+        "symbol": "numeric_range.__reversed__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_more.py"
+        ],
+        "node_ids": [
+          "tests/test_more.py::NumericRangeTests::test_empty_reversed"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_more.py"
+      ],
+      "bug_note": "reversed() of an empty numeric_range raises IndexError instead of returning an empty iterator."
+    },
+    {
+      "id": "more-itertools-9245cd04",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "more-itertools",
+        "fix_commit_url": "https://github.com/more-itertools/more-itertools/commit/9245cd04c043d0d646497934df72549943d5f868"
+      },
+      "repository": "https://github.com/more-itertools/more-itertools.git",
+      "buggy_commit": "6793bd3e4ed15318746ed2511733f12a9932eb64",
+      "fixed_commit": "9245cd04c043d0d646497934df72549943d5f868",
+      "target": {
+        "file": "more_itertools/more.py",
+        "symbol": "split_after",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_more.py"
+        ],
+        "node_ids": [
+          "tests/test_more.py::SplitAfterTest::test_max_split"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_more.py"
+      ],
+      "bug_note": "When maxsplit is reached at the end of the input, an extra empty list is produced ([[1], []] instead of [[1]])."
+    },
+    {
+      "id": "click-42ee8a1f",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "click",
+        "fix_commit_url": "https://github.com/pallets/click/commit/42ee8a1f6011e0f4a8a19c34a545f3eb7ae978fa"
+      },
+      "repository": "https://github.com/pallets/click.git",
+      "buggy_commit": "8efb348e2bc820aeba60d4cce6939708c6b2b11c",
+      "fixed_commit": "42ee8a1f6011e0f4a8a19c34a545f3eb7ae978fa",
+      "target": {
+        "file": "src/click/core.py",
+        "symbol": "Command.collect_usage_pieces",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_formatting.py"
+        ],
+        "node_ids": [
+          "tests/test_formatting.py::test_formatting_with_options_metavar_empty"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_formatting.py"
+      ],
+      "bug_note": "With options_metavar='', the usage line contains a double space ('cli  VAR')."
+    },
+    {
+      "id": "click-762c97ee",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "click",
+        "fix_commit_url": "https://github.com/pallets/click/commit/762c97eef7c1b3779678992f26a553a2a8c80793"
+      },
+      "repository": "https://github.com/pallets/click.git",
+      "buggy_commit": "8929d392781c8113bc569f388c15c47b94f86581",
+      "fixed_commit": "762c97eef7c1b3779678992f26a553a2a8c80793",
+      "target": {
+        "file": "src/click/core.py",
+        "symbol": "Argument.make_metavar",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_basic.py"
+        ],
+        "node_ids": [
+          "tests/test_basic.py::test_choice_argument_optional_metavar",
+          "tests/test_basic.py::test_datetime_argument_optional_metavar"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_basic.py"
+      ],
+      "bug_note": "Optional Choice and DateTime arguments are shown with double brackets in the usage line, e.g. '[[foo|bar|baz]]...'."
+    },
+    {
+      "id": "packaging-d3e7f5d9",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "packaging",
+        "fix_commit_url": "https://github.com/pypa/packaging/commit/d3e7f5d96da0c27103324cb9fb349b54e753a877"
+      },
+      "repository": "https://github.com/pypa/packaging.git",
+      "buggy_commit": "9a11fba3d53215dc2ff08d8e9d0d5780c08fbe8f",
+      "fixed_commit": "d3e7f5d96da0c27103324cb9fb349b54e753a877",
+      "target": {
+        "file": "src/packaging/version.py",
+        "symbol": "Version.__init__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pretend==1.0.9"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_specifiers.py",
+          "tests/test_version.py"
+        ],
+        "node_ids": [
+          "tests/test_specifiers.py::test_filter_keyed_none_version_is_skipped",
+          "tests/test_version.py::TestVersion::test_non_string_versions_raise_invalid_version"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_specifiers.py",
+        "tests/test_version.py"
+      ],
+      "bug_note": "Non-string inputs such as None, 1 or a tuple raise TypeError or AttributeError instead of InvalidVersion."
+    },
+    {
+      "id": "packaging-9d4927b6",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "packaging",
+        "fix_commit_url": "https://github.com/pypa/packaging/commit/9d4927b661d44a5a74d31890c9a777838fe31760"
+      },
+      "repository": "https://github.com/pypa/packaging.git",
+      "buggy_commit": "d5fedc90bba333ed0962ba5dfb7072d38f2c1d84",
+      "fixed_commit": "9d4927b661d44a5a74d31890c9a777838fe31760",
+      "target": {
+        "file": "src/packaging/version.py",
+        "symbol": "_validate_pre",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pretend==1.0.9"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_version.py"
+        ],
+        "node_ids": [
+          "tests/test_version.py::test_from_parts_rejects_non_str_pre_letter"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_version.py"
+      ],
+      "bug_note": "Version.from_parts with a non-string pre-release letter raises AttributeError instead of InvalidVersion."
+    },
+    {
+      "id": "dateutil-2fbd7a16",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "dateutil",
+        "fix_commit_url": "https://github.com/dateutil/dateutil/commit/2fbd7a16f66be0908dadadd283b60c990d015583"
+      },
+      "repository": "https://github.com/dateutil/dateutil.git",
+      "buggy_commit": "2f3a1606d1021a0d673bb1c8f37dd319a6747a2a",
+      "fixed_commit": "2fbd7a16f66be0908dadadd283b60c990d015583",
+      "target": {
+        "file": "dateutil/relativedelta.py",
+        "symbol": "relativedelta.weeks",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "six==1.16.0",
+          "freezegun==1.5.1",
+          "pytz==2024.1",
+          "hypothesis==6.100.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "dateutil/test/test_relativedelta.py"
+        ],
+        "node_ids": [
+          "dateutil/test/test_relativedelta.py::RelativeDeltaWeeksPropertyGetterTest::test_minus_one_day",
+          "dateutil/test/test_relativedelta.py::RelativeDeltaWeeksPropertyGetterTest::test_minus_height_days"
+        ]
+      },
+      "excluded_from_context": [
+        "dateutil/test/test_relativedelta.py"
+      ],
+      "bug_note": "weeks uses floor division, so negative day counts round away from zero: relativedelta(days=-1).weeks is -1 instead of 0."
+    },
+    {
+      "id": "dateutil-d23ff760",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "dateutil",
+        "fix_commit_url": "https://github.com/dateutil/dateutil/commit/d23ff760f8448b51579016d96f39590018445724"
+      },
+      "repository": "https://github.com/dateutil/dateutil.git",
+      "buggy_commit": "5391455e7c7839e300b63649041806fb5219432e",
+      "fixed_commit": "d23ff760f8448b51579016d96f39590018445724",
+      "target": {
+        "file": "src/dateutil/relativedelta.py",
+        "symbol": "relativedelta.__init__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "six==1.16.0",
+          "freezegun==1.5.1",
+          "pytz==2024.1",
+          "hypothesis==6.100.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_relativedelta.py"
+        ],
+        "node_ids": [
+          "tests/test_relativedelta.py::test_yearday_is_ordinal_day"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_relativedelta.py"
+      ],
+      "bug_note": "relativedelta(yearday=366) resolves to December 30 instead of December 31 in leap years."
+    },
+    {
+      "id": "pyparsing-73a8b553",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pyparsing",
+        "fix_commit_url": "https://github.com/pyparsing/pyparsing/commit/73a8b553fb5fc50b3cb2e4b5b2b8652f8d997a29"
+      },
+      "repository": "https://github.com/pyparsing/pyparsing.git",
+      "buggy_commit": "49dbf490b79a39ada993bd2b531d91262e5f2c76",
+      "fixed_commit": "73a8b553fb5fc50b3cb2e4b5b2b8652f8d997a29",
+      "target": {
+        "file": "pyparsing/common.py",
+        "symbol": "pyparsing_common.as_datetime",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_unit.py"
+        ],
+        "node_ids": [
+          "tests/test_unit.py::Test02_WithoutPackrat::testCommonExpressions"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_unit.py"
+      ],
+      "bug_note": "Fractional seconds are scaled by 1000 instead of 1,000,000, so '30.45' seconds gives 449 microseconds instead of 450000."
+    },
+    {
+      "id": "pyparsing-29415662",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pyparsing",
+        "fix_commit_url": "https://github.com/pyparsing/pyparsing/commit/29415662d238c1bde58a70f60c7e946a2c8b1710"
+      },
+      "repository": "https://github.com/pyparsing/pyparsing.git",
+      "buggy_commit": "8cb3e1f8dc2eb104a87ee9ae5ee9c336a7c3ecda",
+      "fixed_commit": "29415662d238c1bde58a70f60c7e946a2c8b1710",
+      "target": {
+        "file": "pyparsing/helpers.py",
+        "symbol": "delimited_list",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_unit.py"
+        ],
+        "node_ids": [
+          "tests/test_unit.py::Test02_WithoutPackrat::testDelimitedListOfStrLiterals"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_unit.py"
+      ],
+      "bug_note": "Passing a plain string instead of a ParserElement raises AttributeError instead of being treated as a literal."
+    },
+    {
+      "id": "tabulate-87a9a4e0",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "python-tabulate",
+        "fix_commit_url": "https://github.com/astanin/python-tabulate/commit/87a9a4e07a5efb39b81fdb6ac513b1d345bb21fb"
+      },
+      "repository": "https://github.com/astanin/python-tabulate.git",
+      "buggy_commit": "e13a4d0dd292cade200e653eb9155a1ca0f1dbea",
+      "fixed_commit": "87a9a4e07a5efb39b81fdb6ac513b1d345bb21fb",
+      "target": {
+        "file": "tabulate/__init__.py",
+        "symbol": "tabulate",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_regression.py"
+        ],
+        "node_ids": [
+          "test/test_regression.py::test_empty_table_with_maxheadercolwidths"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_regression.py"
+      ],
+      "bug_note": "An empty table with headers and maxheadercolwidths raises IndexError."
+    },
+    {
+      "id": "tabulate-92cb7096",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "python-tabulate",
+        "fix_commit_url": "https://github.com/astanin/python-tabulate/commit/92cb7096adaf162de9cbf7da6b432bc72cf68819"
+      },
+      "repository": "https://github.com/astanin/python-tabulate.git",
+      "buggy_commit": "95ae5eb61ef969749e904c90ab429003238d6212",
+      "fixed_commit": "92cb7096adaf162de9cbf7da6b432bc72cf68819",
+      "target": {
+        "file": "tabulate/__init__.py",
+        "symbol": "_format",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_output.py"
+        ],
+        "node_ids": [
+          "test/test_output.py::test_intfmt_with_string_as_integer",
+          "test/test_output.py::test_intfmt_with_colors"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_output.py"
+      ],
+      "bug_note": "With intfmt such as ',', string cells raise ValueError (\"Cannot specify ',' with 's'\")."
+    },
+    {
+      "id": "markdown-dc26ab5c",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "markdown",
+        "fix_commit_url": "https://github.com/Python-Markdown/markdown/commit/dc26ab5c5926bcce53bddf715c590511c8a55dce"
+      },
+      "repository": "https://github.com/Python-Markdown/markdown.git",
+      "buggy_commit": "a4d442886060b28f5b51458b00c9c48ca27fe82c",
+      "fixed_commit": "dc26ab5c5926bcce53bddf715c590511c8a55dce",
+      "target": {
+        "file": "markdown/extensions/toc.py",
+        "symbol": "TocTreeprocessor.run",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_syntax/extensions/test_toc.py"
+        ],
+        "node_ids": [
+          "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareIdAttribute",
+          "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareIdAttributeWithTOCMarker"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "bug_note": "With the toc and attr_list extensions, a heading whose id attribute has no value makes toc crash with TypeError."
+    }
+  ]
+}
