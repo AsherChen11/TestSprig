@@ -1,4 +1,4 @@
-"""Shared P0 interfaces. Import these types instead of redefining them.
+"""Shared interfaces. Import these types instead of redefining them.
 
 The signatures and behavior are specified in docs/interface_contract.md.
 This module uses only the standard library and never calls a model or subprocess.
@@ -24,6 +24,12 @@ class TestStatus(str, Enum):
     RUNNER_ERROR = "runner_error"
 
 
+class RevisionTrigger(str, Enum):
+    EXECUTION_ERROR = "execution_error"
+    TIMEOUT = "timeout"
+    COVERAGE_GAP = "coverage_gap"
+
+
 class StopReason(str, Enum):
     PASSED = "passed"
     TEST_FAILED = "test_failed"
@@ -31,6 +37,9 @@ class StopReason(str, Enum):
     MODEL_ERROR = "model_error"
     RUNNER_ERROR = "runner_error"
     COVERAGE_ERROR = "coverage_error"
+
+
+COVERAGE_GAPS_REMAIN = "coverage_gaps_remain"
 
 
 def _integer(value: int, name: str, minimum: int = 0) -> None:
@@ -81,7 +90,7 @@ class RunConfig:
         _seconds(self.test_timeout_seconds, "test_timeout_seconds", positive=True)
         _integer(self.max_revisions, "max_revisions")
         if self.max_revisions > 2:
-            raise ValueError("P0 permits at most two revisions")
+            raise ValueError("at most two revisions are permitted")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -193,6 +202,11 @@ class AttemptResult:
     generation: GenerationResult
     execution: ExecutionResult | None
     coverage: CoverageResult | None
+    # The trigger for this attempt comes from the preceding attempt.
+    revision_trigger: RevisionTrigger | None = None
+    revision_summary: str | None = None
+    # In-scope gaps for this attempt. CoverageResult retains the full file data.
+    coverage_gaps: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         _integer(self.index, "index")
@@ -207,6 +221,32 @@ class AttemptResult:
                 raise ValueError("a model error must not contain execution or coverage")
         elif not isinstance(self.execution, ExecutionResult) or not isinstance(self.coverage, CoverageResult):
             raise ValueError("successful generation requires execution and coverage results")
+        if self.revision_trigger is not None and (
+            self.index == 0 or not isinstance(self.revision_trigger, RevisionTrigger)
+        ):
+            raise ValueError("revision_trigger must identify a revision attempt")
+        if self.coverage_gaps:
+            gaps = set(self.coverage_gaps)
+            if (
+                self.execution is None
+                or self.execution.status is not TestStatus.PASSED
+                or self.coverage is None
+                or self.coverage.percent is None
+                or self.coverage_gaps != tuple(sorted(gaps))
+                or not gaps.issubset(self.coverage.missing_lines)
+            ):
+                raise ValueError("coverage_gaps must be a sorted subset of missing lines from a passing attempt")
+
+    @property
+    def next_revision_trigger(self) -> RevisionTrigger | None:
+        if self.coverage_gaps:
+            return RevisionTrigger.COVERAGE_GAP
+        status = self.execution.status if self.execution else None
+        if status is TestStatus.EXECUTION_ERROR:
+            return RevisionTrigger.EXECUTION_ERROR
+        if status is TestStatus.TIMEOUT:
+            return RevisionTrigger.TIMEOUT
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -216,6 +256,8 @@ class RunResult:
     attempts: tuple[AttemptResult, ...]
     stopping_reason: StopReason
     elapsed_seconds: float
+    stop_detail: str | None = None
+    final_suite_attempt_index: int | None = None
 
     def __post_init__(self) -> None:
         _absolute(self.target_path, "target_path")
@@ -231,22 +273,43 @@ class RunResult:
         test_paths = [a.execution.test_path for a in self.attempts if a.execution is not None]
         if len(set(test_paths)) != len(test_paths):
             raise ValueError("each attempt must use a distinct test_path")
-        recoverable = (TestStatus.EXECUTION_ERROR, TestStatus.TIMEOUT)
-        for attempt in self.attempts[:-1]:
-            if attempt.execution is None or attempt.execution.status not in recoverable:
-                raise ValueError("only execution_error and timeout may be revised")
+        for attempt, revision in zip(self.attempts, self.attempts[1:]):
+            trigger = attempt.next_revision_trigger
+            if trigger is None:
+                raise ValueError("only execution_error and timeout or passing attempts with coverage gaps may be revised")
+            # Older callers may omit the trigger for execution-error and timeout revisions.
+            if revision.revision_trigger is None and trigger is not RevisionTrigger.COVERAGE_GAP:
+                continue
+            if revision.revision_trigger is not trigger:
+                raise ValueError("revision_trigger does not match the preceding attempt")
+
         final = self.attempts[-1]
         status = final.execution.status if final.execution else None
+        budget_exhausted = final.index == self.config.max_revisions
+        coverage_available = final.coverage is not None and final.coverage.percent is not None
         valid = {
             StopReason.MODEL_ERROR: final.generation.error is not None,
             StopReason.TEST_FAILED: status is TestStatus.FAILED,
             StopReason.RUNNER_ERROR: status is TestStatus.RUNNER_ERROR,
-            StopReason.PASSED: status is TestStatus.PASSED and final.coverage is not None and final.coverage.percent is not None,
-            StopReason.COVERAGE_ERROR: status is TestStatus.PASSED and final.coverage is not None and final.coverage.percent is None,
-            StopReason.MAX_REVISIONS: status in recoverable and len(self.attempts) == 1 + self.config.max_revisions,
+            StopReason.PASSED: (
+                status is TestStatus.PASSED and coverage_available
+                and (not final.coverage_gaps or budget_exhausted)
+            ),
+            StopReason.COVERAGE_ERROR: status is TestStatus.PASSED and not coverage_available,
+            StopReason.MAX_REVISIONS: (
+                status in (TestStatus.EXECUTION_ERROR, TestStatus.TIMEOUT) and budget_exhausted
+            ),
         }
         if not valid[self.stopping_reason]:
             raise ValueError("stopping_reason does not match the final attempt")
+        expected_detail = COVERAGE_GAPS_REMAIN if final.coverage_gaps else None
+        if self.stop_detail != expected_detail:
+            raise ValueError("stop_detail does not match the final attempt")
+        if self.final_suite_attempt_index is not None:
+            index = self.final_suite_attempt_index
+            _integer(index, "final_suite_attempt_index")
+            if index >= len(self.attempts) or self.attempts[index].execution is None:
+                raise ValueError("final_suite_attempt_index must identify an executed attempt")
 
 
 def to_jsonable(value: Any) -> Any:

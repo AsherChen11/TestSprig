@@ -1,14 +1,42 @@
-"""Read and validate a single Python source file for the P0 workflow."""
+"""Shared target context and standalone Python source loading."""
 
 from __future__ import annotations
 
 import ast
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 
 class TargetValidationError(ValueError):
     """The requested target cannot be used as a Python source file."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class RepositoryContext:
+    """Metadata resolved by the repository loader before test generation."""
+
+    repo_root: Path
+    import_root: Path
+    module_path: str
+    kind: Literal["function", "class", "module"]
+    symbol: str | None = None
+    start_line: int | None = None
+    end_line: int | None = None
+    signature: str | None = None
+    dependency_context: tuple[str, ...] = ()
+    existing_test_context: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.kind not in ("function", "class", "module"):
+            raise ValueError("repository target kind must be function, class, or module")
+        if self.kind != "module" and (
+            not self.symbol
+            or self.start_line is None
+            or self.end_line is None
+            or not 1 <= self.start_line <= self.end_line
+        ):
+            raise ValueError("function and class targets require a symbol and valid source range")
 
 
 @dataclass(frozen=True)
@@ -18,6 +46,7 @@ class TargetSource:
     path: Path
     source: str
     definitions: tuple[str, ...]
+    repository: RepositoryContext | None = None
 
 
 def load_target(path: str | Path) -> TargetSource:
