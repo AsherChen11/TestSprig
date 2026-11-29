@@ -12,14 +12,7 @@ _RULES = """\
 Requirements for the test module:
 - Reply with only the Python source of one standalone pytest module, without Markdown fences or commentary.
 - Begin the module with a docstring that lists the behaviors and edge cases the tests check.
-- Load the target exactly like this, then call its definitions through `module`:
-      import importlib.util
-      import sys
-      spec = importlib.util.spec_from_file_location("testsprig_target", {path!r})
-      module = importlib.util.module_from_spec(spec)
-      sys.modules["testsprig_target"] = module
-      spec.loader.exec_module(module)
-- Do not import the target by package or file name, depend on the working directory, or change sys.path.
+{import_rules}
 - Never modify the target file. Use only pytest and the Python standard library.
 - Keep tests fast and deterministic: no network access, and write files only under pytest's tmp_path.
 
@@ -35,10 +28,21 @@ How to choose assertions:
   where relevant) and documented errors, and try to execute every branch of the target."""
 
 
+_STANDALONE_IMPORT = """\
+- Load the target exactly like this, then call its definitions through `module`:
+      import importlib.util
+      import sys
+      spec = importlib.util.spec_from_file_location("testsprig_target", {path!r})
+      module = importlib.util.module_from_spec(spec)
+      sys.modules["testsprig_target"] = module
+      spec.loader.exec_module(module)
+- Do not import the target by package or file name, depend on the working directory, or change sys.path."""
+
+
 def build_initial_prompt(*, target: TargetSource) -> str:
     return (
-        "Write pytest unit tests for the Python file below.\n\n"
-        f"{_describe(target)}\n\n{_RULES.format(path=str(target.path))}\n"
+        "Write pytest unit tests for the Python target below.\n\n"
+        f"{_describe(target)}\n\n{_rules(target)}\n"
     )
 
 
@@ -47,11 +51,12 @@ def build_revision_prompt(*, target: TargetSource, previous: AttemptResult) -> s
     if execution is None:
         run = "The tests were not run."
     else:
+        hint = f"Likely cause: {_hint(execution)}\n" if not previous.coverage_gaps else ""
         run = (
             f"Status: {execution.status.value}\n"
             f"Exit code: {execution.exit_code}\n"
             f"Detail: {execution.detail or '(none)'}\n"
-            f"Likely cause: {_hint(execution)}\n"
+            f"{hint}"
             f"Stdout:\n{_tail(execution.stdout)}\n"
             f"Stderr:\n{_tail(execution.stderr)}"
         )
@@ -61,25 +66,74 @@ def build_revision_prompt(*, target: TargetSource, previous: AttemptResult) -> s
         covered = f"Coverage: unavailable ({coverage.unavailable_reason})"
     else:
         lines = target.source.splitlines()
-        missing = "".join(f"\n  line {n}: {lines[n - 1].strip()}" for n in coverage.missing_lines if n <= len(lines))
-        covered = f"Coverage: {coverage.percent:.1f}% of target lines; lines not executed:{missing or ' none'}"
+        missing_lines = previous.coverage_gaps or coverage.missing_lines
+        missing = "".join(
+            f"\n  line {n}: {lines[n - 1].strip()}" for n in missing_lines if n <= len(lines)
+        )
+        scope = "uncovered executable lines in the selected target" if previous.coverage_gaps else "lines not executed"
+        covered = f"Coverage: {coverage.percent:.1f}% of target file lines; {scope}:{missing or ' none'}"
+
+    if previous.coverage_gaps:
+        request = (
+            "Your previous pytest module passed. Improve coverage of the selected target. "
+            "Add tests that exercise the behavior on the uncovered lines listed below. "
+            "Each added test must assert a specific expected result, exception, or side effect. "
+            "Keep the existing tests and their assertions.\n"
+        )
+    else:
+        request = (
+            "Your previous pytest module for the Python target below could not run successfully. "
+            "Revise it so that it runs.\n"
+            "Fix only what prevents the tests from running, such as imports, syntax, fixtures or hangs. "
+            "Change only the tests involved in the error and keep every other test unchanged.\n"
+        )
     return (
-        "Your previous pytest module for the Python file below could not run successfully. "
-        "Revise it so that it runs.\n"
-        "Fix only what prevents the tests from running, such as imports, syntax, fixtures or hangs. "
-        "Change only the tests involved in the error and keep every other test unchanged. "
-        "Keep the intended behavior of every assertion; do not weaken or delete an assertion "
+        request
+        + "Keep the intended behavior of every assertion; do not weaken or delete an assertion "
         "just to make it pass, and do not change production code. "
         "Add a line starting with 'Revision:' to the module docstring saying what you changed and why.\n\n"
         f"{_describe(target)}\n\n"
         f"Previous test module (attempt {previous.index}):\n"
         f"{generation.test_code or '(no code: ' + str(generation.error) + ')'}\n\n"
         f"Execution feedback:\n{run}\n{covered}\n\n"
-        f"{_RULES.format(path=str(target.path))}\n"
+        f"{_rules(target)}\n"
     )
 
 
+def _rules(target: TargetSource) -> str:
+    repository = target.repository
+    if repository is None:
+        import_rules = _STANDALONE_IMPORT.format(path=str(target.path))
+    else:
+        selected = f"module.{repository.symbol}" if repository.symbol else "module"
+        import_rules = (
+            f"- Import the target using `import {repository.module_path} as module`. "
+            f"Access the selected target through `{selected}`.\n"
+            "- Use the package import in every checkout. Do not hardcode checkout paths, "
+            "load the module by file path, or modify sys.path."
+        )
+    return _RULES.format(import_rules=import_rules)
+
+
 def _describe(target: TargetSource) -> str:
+    repository = target.repository
+    if repository is not None:
+        symbol = repository.symbol or repository.module_path
+        source_range = (
+            "whole file" if repository.kind == "module"
+            else f"{repository.start_line}-{repository.end_line}"
+        )
+        dependencies = "\n\n".join(repository.dependency_context) or "(none)"
+        existing_tests = "\n\n".join(repository.existing_test_context) or "(none)"
+        return (
+            f"Repository module: {repository.module_path}\n"
+            f"Selected {repository.kind}: {symbol}\n"
+            f"Target source lines: {source_range}\n"
+            f"Signature: {repository.signature or '(none)'}\n"
+            f"Target module source:\n{target.source}\n"
+            f"Relevant dependencies:\n{dependencies}\n"
+            f"Relevant existing test excerpts:\n{existing_tests}"
+        )
     definitions = ", ".join(target.definitions) or "(none)"
     return (
         f"Target absolute path: {target.path}\n"

@@ -12,6 +12,7 @@ from testsprig.contracts import (
     ExecutionResult,
     GenerationResult,
     ModelConfig,
+    RevisionTrigger,
     RunConfig,
     RunResult,
     StopReason,
@@ -209,3 +210,31 @@ def test_existing_target_source_can_supply_shared_run_result(tmp_path: Path) -> 
 def test_generation_has_exactly_one_nonempty_outcome(kwargs: dict) -> None:
     with pytest.raises(ValueError):
         GenerationResult(**kwargs, elapsed_seconds=0)
+
+
+
+def test_coverage_revision_must_match_actionable_gaps(tmp_path: Path) -> None:
+    first = make_attempt(tmp_path)
+    revision = replace(make_attempt(tmp_path, index=1), revision_trigger=RevisionTrigger.COVERAGE_GAP)
+    with pytest.raises(ValueError, match="coverage gaps may be revised"):
+        make_run(tmp_path, attempts=(first, revision))
+    with pytest.raises(ValueError, match="sorted subset"):
+        replace(first, coverage_gaps=(3,))
+
+    first = replace(first, coverage_gaps=(2,))
+    result = make_run(tmp_path, attempts=(first, revision))
+    assert result.attempts[0].coverage_gaps == (2,)
+    with pytest.raises(ValueError, match="revision_trigger"):
+        make_run(tmp_path, attempts=(first, replace(revision, revision_trigger=RevisionTrigger.TIMEOUT)))
+
+
+def test_coverage_gaps_stop_detail_requires_an_exhausted_budget(tmp_path: Path) -> None:
+    first = replace(make_attempt(tmp_path), coverage_gaps=(2,))
+    with pytest.raises(ValueError, match="stopping_reason"):
+        make_run(tmp_path, attempts=(first,))
+    with pytest.raises(ValueError, match="stop_detail"):
+        make_run(tmp_path, attempts=(first,), max_revisions=0)
+
+    result = replace(make_run(tmp_path, attempts=(make_attempt(tmp_path),), max_revisions=0),
+                     attempts=(first,), stop_detail="coverage_gaps_remain")
+    assert result.stopping_reason is StopReason.PASSED
