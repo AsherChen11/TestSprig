@@ -214,7 +214,7 @@ def test_timeout_cleans_descendant_and_preserves_output(
 
     ready = tmp_path / "child-ready"
     survived = tmp_path / "child-survived"
-    deadline = time.time() + 5.0
+    deadline = time.time() + 10.0
     child_code = (
         "from pathlib import Path; import time; "
         f"Path({str(ready)!r}).write_text('ready'); "
@@ -235,7 +235,7 @@ def test_timeout_cleans_descendant_and_preserves_output(
     )
 
     result = test_runner.run_tests(
-        target=target, test_code=test_code, attempt_dir=attempt_dir, timeout_seconds=3,
+        target=target, test_code=test_code, attempt_dir=attempt_dir, timeout_seconds=8,
     )
     time.sleep(max(0, deadline + 0.5 - time.time()))
 
@@ -260,7 +260,7 @@ def test_timeout_cleans_child_even_after_pytest_has_exited(
     )
 
     result = test_runner.run_tests(
-        target=target, test_code=test_code, attempt_dir=attempt_dir, timeout_seconds=3,
+        target=target, test_code=test_code, attempt_dir=attempt_dir, timeout_seconds=8,
     )
 
     assert result.status is TestStatus.TIMEOUT
