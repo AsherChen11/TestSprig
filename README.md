@@ -20,7 +20,7 @@ On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`.
 
 ## Configuration
 
-TestSprig uses an OpenAI-compatible API to generate tests. Set the following environment variables before running the agent.
+TestSprig uses an OpenAI-compatible API to generate tests. Copy `.env.example` to `.env` in the project root and fill in your API key, or set the following environment variables. Existing environment variables take precedence over `.env` values.
 
 | Variable | Description | Required |
 |---|---|---|
@@ -29,18 +29,30 @@ TestSprig uses an OpenAI-compatible API to generate tests. Set the following env
 | `OPENAI_BASE_URL` | Custom API endpoint | No |
 | `TESTSPRIG_MODEL_TIMEOUT_SECONDS` | Model request timeout (default: 60 seconds) | No |
 
-For example, in Windows PowerShell:
+Create the configuration file from the project root. Skip the copy command if
+you already have a `.env` you want to keep.
 
 ```powershell
-$env:TESTSPRIG_MODEL = "gpt-4.1-mini"
-$env:OPENAI_API_KEY = "your-api-key"
+Copy-Item .env.example .env
+notepad .env
 ```
 
-On macOS or Linux, use `export TESTSPRIG_MODEL="gpt-4.1-mini"` and `export OPENAI_API_KEY="your-api-key"` instead.
+On macOS or Linux, use `cp .env.example .env` and open `.env` in a text editor.
+Replace `your-api-key` with your OpenAI API key. The example uses
+`gpt-4.1-mini` and the official OpenAI endpoint. The project loads `.env`
+automatically when loading model configuration. The `.env` file is Git-ignored;
+keep your key private and do not commit it.
 
-Replace `your-api-key` with your actual API key. The model name is just an example. Do not commit API keys or other secrets to GitHub.
+If a variable is already set in your shell, its value takes precedence over
+`.env`. To use the values in `.env` instead, remove the overrides in the current
+PowerShell session:
 
-These environment variables apply to the current terminal session.
+```powershell
+Remove-Item Env:TESTSPRIG_MODEL, Env:OPENAI_API_KEY, Env:OPENAI_BASE_URL, Env:TESTSPRIG_MODEL_TIMEOUT_SECONDS -ErrorAction SilentlyContinue
+```
+
+On macOS or Linux, use `unset TESTSPRIG_MODEL OPENAI_API_KEY OPENAI_BASE_URL TESTSPRIG_MODEL_TIMEOUT_SECONDS`.
+Run the CLI as shown below; its output includes the run directory and stopping reason.
 
 ## Usage
 
