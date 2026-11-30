@@ -85,10 +85,13 @@ def _usage(response: object) -> TokenUsage:
 
 
 def _strip_fences(text: str) -> str:
-    """Remove one Markdown code fence that wraps the whole reply, if present."""
+    """Remove an opening and/or closing Markdown fence line around the reply, if present."""
     lines = text.strip().splitlines()
-    if len(lines) >= 2 and lines[0].startswith("```") and lines[-1].strip() == "```":
-        lines = lines[1:-1]
+    # Models sometimes emit only one of the two fence lines.
+    if lines and lines[0].startswith("```"):
+        lines = lines[1:]
+    if lines and lines[-1].strip() == "```":
+        lines = lines[:-1]
     code = "\n".join(lines)
     return code + "\n" if code.strip() else ""
 
