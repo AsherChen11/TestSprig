@@ -116,9 +116,18 @@ both checkouts are left clean.
 ### Rules for a fair bug-detection measurement
 
 - Generate and revise tests against `fixed/` only.
+- Resolve the target once per case with `load_repository_target` on the fixed
+  checkout, passing `excluded_test_paths=tuple(case["excluded_from_context"])`,
+  and give the same `TargetSource`, model settings and runner configuration to
+  both methods. `module_path` is `target.file` relative to the first
+  `environment.python_path` entry, without `.py` or a trailing `.__init__`
+  (for example `src/cachetools/__init__.py` with `python_path` `["src"]` is
+  `cachetools`). `symbol` is `target.symbol`; for kind `method` it is the
+  qualified name such as `RRCache.popitem`.
 - Never put `excluded_from_context` files, the fix diff, `bug_note` or the
   buggy version in a prompt. Other existing tests may be used as context.
-- Run the same saved suite, unchanged, on `fixed/` and on `buggy/`. Count the
+- Score the suite selected by `final_suite_attempt_index` in `result.json` (its
+  `execution.test_path`). Run it unchanged on `fixed/` and on `buggy/`. Count the
   bug as detected only when one test passes on `fixed/` and fails on `buggy/`
   because of the target's behavior (an assertion or an exception from the target
   code), not because of an import or setup error.
@@ -150,13 +159,14 @@ both methods.
 
 | | TestSprig | One-shot baseline |
 | --- | --- | --- |
-| Model calls per target | 1 to 3 (initial + up to 2 revisions) | Exactly 1 |
+| Model calls per target | 1 to 3 (initial + up to 2 revisions, shared by execution errors, timeouts and coverage gaps) | Exactly 1 |
 | Requests per call | 1, SDK retries disabled | 1, SDK retries disabled |
-| Prompt | Initial prompt, then revision prompts with execution feedback | Initial prompt only |
+| Prompt | Initial prompt, then revision prompts with execution or coverage-gap feedback | Initial prompt only |
 | Model and settings | `TESTSPRIG_MODEL`, provider-default temperature, request timeout `TESTSPRIG_MODEL_TIMEOUT_SECONDS` (default 60 s) | Same |
 | Output token limit | None set (provider default) | Same |
 | Test execution timeout | 60 s per attempt | 60 s |
 | Stops on a failing test | Yes, `test_failed` | Yes, `test_failed` |
+| Tests pass but lines of the selected target stay uncovered (repository mode) | Revises if budget remains; otherwise `passed` with `stop_detail: coverage_gaps_remain` | `passed` with `stop_detail: coverage_gaps_remain` |
 
 In the baseline, an attempt that cannot run (`execution_error` or `timeout`)
 ends with stopping reason `max_revisions`, because its revision budget is zero.
@@ -165,10 +175,10 @@ Both methods record API calls, input and output tokens, and elapsed time in
 
 ## Current limitation
 
-The TestSprig CLI and runner currently accept a single standalone file and run
-tests with TestSprig's own interpreter. The benchmark targets are modules inside
-repositories that import other modules of their package. Running the benchmark
-end to end therefore needs repository targets (workstream 1) and
-repository-aware execution with the case environment and `PYTHONPATH`
+The benchmark targets are modules inside repositories that import other modules
+of their package. Running the benchmark end to end needs `load_repository_target`
+(workstream 1) and a runner that uses the case environment and import root
 (workstream 3). The baseline delegates to `run_agent`, so it picks up both
-changes without modification as long as the `run_agent` signature is unchanged.
+without modification as long as the `run_agent` signature is unchanged. The
+baseline CLI above accepts a standalone file; for benchmark cases, call
+`run_baseline()` with the resolved `TargetSource`.
