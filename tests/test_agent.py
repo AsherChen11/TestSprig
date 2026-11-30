@@ -1,7 +1,9 @@
 """Feedback-loop tests run without a model or API key."""
 
 import json
+import sys
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from shutil import copyfile, copytree
 
@@ -555,7 +557,7 @@ def test_saves_revision_fields_and_selected_suite_in_json(
 
 
 def test_same_generated_suite_imports_fixed_and_buggy_packages(
-    tmp_path: Path, repository_target: TargetSource, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, repository_target: TargetSource,
 ) -> None:
     fixed = repository_target
     fixed_root = fixed.repository.repo_root
@@ -578,11 +580,10 @@ def test_same_generated_suite_imports_fixed_and_buggy_packages(
             error=None, elapsed_seconds=0, api_calls=0, usage=TokenUsage(input_tokens=0, output_tokens=0),
         )
 
-    monkeypatch.chdir(fixed_root)
-    monkeypatch.setenv("PYTHONPATH", str(fixed.repository.import_root))
+    runner = partial(run_tests, python_executable=Path(sys.executable))
     result = run_agent(
         target=fixed, config=RunConfig(model=ModelConfig(model="fake"), max_revisions=0),
-        run_dir=run_dir, generate=generate, runner=run_tests, coverage_reader=read_coverage,
+        run_dir=run_dir, generate=generate, runner=runner, coverage_reader=read_coverage,
         attempt_writer=lambda *, attempt_dir, attempt: attempt_dir / "attempt.json",
         result_writer=lambda *, run_dir, result: run_dir / "result.json",
     )
@@ -591,13 +592,11 @@ def test_same_generated_suite_imports_fixed_and_buggy_packages(
     assert str(fixed_root) not in suite
     assert "sys.path" not in suite
 
-    monkeypatch.chdir(buggy_root)
-    monkeypatch.setenv("PYTHONPATH", str(buggy_root / "src"))
     buggy = replace(
         fixed, path=buggy_root / fixed.path.relative_to(fixed_root),
         repository=replace(fixed.repository, repo_root=buggy_root, import_root=buggy_root / "src"),
     )
     buggy_run_dir = tmp_path / "buggy_attempt"
     buggy_run_dir.mkdir()
-    execution = run_tests(target=buggy, test_code=suite, attempt_dir=buggy_run_dir, timeout_seconds=15)
+    execution = runner(target=buggy, test_code=suite, attempt_dir=buggy_run_dir, timeout_seconds=15)
     assert execution.status is TestStatus.FAILED

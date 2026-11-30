@@ -16,12 +16,32 @@ from .target import TargetSource
 
 
 # The Windows child waits until it belongs to the job before running any tests.
-_WINDOWS_BOOTSTRAP = (
+_WINDOWS_GATE = "import sys; sys.stdin.buffer.read(1) == b'1' or sys.exit(1); "
+_MISSING_TEST_DEPENDENCY = 86  # Outside pytest's documented exit codes.
+_COVERAGE_BOOTSTRAP = (
     "import runpy, sys; "
-    "sys.stdin.buffer.read(1) == b'1' or sys.exit(1); "
     "sys.argv = ['coverage', *sys.argv[1:]]; "
     "runpy.run_module('coverage', run_name='__main__')"
 )
+_REPOSITORY_BOOTSTRAP = f"""\
+import importlib.util
+import os
+import sys
+
+missing = [name for name in ('pytest', 'coverage') if importlib.util.find_spec(name) is None]
+if missing:
+    print('Missing test dependencies: ' + ', '.join(missing), file=sys.stderr)
+    sys.exit({_MISSING_TEST_DEPENDENCY})
+
+# Resolve both tools before repository modules can participate in imports.
+from coverage.cmdline import main
+import pytest
+
+import_root = sys.argv.pop(1)
+os.environ['PYTHONPATH'] = import_root
+sys.path[:0] = [os.getcwd(), import_root]
+sys.exit(main())
+"""
 
 
 class _JobAccounting(ctypes.Structure):
@@ -89,11 +109,33 @@ class _WindowsJob:
         self._kernel32.CloseHandle(self._handle)
 
 
+def _windows_interpreter(interpreter: Path, env: dict[str, str]) -> Path:
+    """Bypass the venv redirector so the interpreter itself joins the job."""
+    env.pop("__PYVENV_LAUNCHER__", None)
+    if interpreter == Path(sys.executable):
+        base = Path(sys._base_executable)
+    else:
+        config = interpreter.parent.parent / "pyvenv.cfg"
+        if interpreter.parent.name.lower() != "scripts" or not config.is_file():
+            return interpreter
+        for line in config.read_text(encoding="utf-8-sig").splitlines():
+            key, _, value = line.partition("=")
+            if key.strip().lower() == "home" and value.strip():
+                base = Path(value.strip()) / interpreter.name
+                break
+        else:
+            raise OSError(f"No base Python installation configured in {config}")
+    if base != interpreter:
+        env["__PYVENV_LAUNCHER__"] = str(interpreter)
+    return base
+
+
 def run_tests(
     *, target: TargetSource, test_code: str,
     attempt_dir: Path, timeout_seconds: float,
+    python_executable: Path | None = None,
 ) -> ExecutionResult:
-    """Execute generated tests once and return their subprocess feedback."""
+    """Execute generated tests once. Bind the target interpreter in repository mode."""
 
     started = time.perf_counter()
     test_path = attempt_dir / "test_generated.py"
@@ -111,6 +153,7 @@ def run_tests(
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
 
+    repository = target.repository
     coverage_args = [
         "run", f"--rcfile={os.devnull}", f"--data-file={coverage_path}",
         "-m", "pytest", "-c", os.devnull, "--noconftest", "-s", "-q",
@@ -120,17 +163,38 @@ def run_tests(
     job = None
     try:
         try:
+            if repository is not None and python_executable is None:
+                raise OSError("Repository execution requires the target Python interpreter.")
+            interpreter = python_executable if python_executable is not None else Path(sys.executable)
+            if not interpreter.is_absolute() or not interpreter.is_file():
+                raise OSError(f"Python interpreter must be an existing absolute path: {interpreter}")
+            if repository is not None:
+                env.pop("PYTHONHOME", None)
+                env.pop("PYTHONPATH", None)
+                env["PYTHONDONTWRITEBYTECODE"] = "1"
+
             if os.name == "nt":
                 job = _WindowsJob()
-                # Put the waiting interpreter itself in the job, preserving the current venv.
-                env["__PYVENV_LAUNCHER__"] = sys.executable
-                command = [sys._base_executable, "-u", "-c", _WINDOWS_BOOTSTRAP, *coverage_args]
+                interpreter = _windows_interpreter(interpreter, env)
+            if repository is not None:
+                # -P keeps the working directory off sys.path during startup.
+                bootstrap = (_WINDOWS_GATE if job else "") + _REPOSITORY_BOOTSTRAP
+                command = [
+                    str(interpreter), "-u", "-P", "-c", bootstrap,
+                    str(repository.import_root), *coverage_args,
+                ]
+            elif job:
+                command = [
+                    str(interpreter), "-u", "-c", _WINDOWS_GATE + _COVERAGE_BOOTSTRAP,
+                    *coverage_args,
+                ]
             else:
-                command = [sys.executable, "-u", "-m", "coverage", *coverage_args]
+                command = [str(interpreter), "-u", "-m", "coverage", *coverage_args]
 
             process = subprocess.Popen(
                 command, stdin=subprocess.PIPE if job else subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
+                cwd=repository.repo_root if repository is not None else None,
                 start_new_session=os.name != "nt",
             )
             if job:
@@ -167,9 +231,14 @@ def run_tests(
             detail = f"Test execution exceeded {timeout_seconds} seconds."
         else:
             exit_code = process.returncode
-            status = {0: TestStatus.PASSED, 1: TestStatus.FAILED}.get(
-                exit_code, TestStatus.EXECUTION_ERROR,
-            )
+            if repository is not None and exit_code == _MISSING_TEST_DEPENDENCY:
+                status = TestStatus.RUNNER_ERROR
+                exit_code = None
+                detail = "The Python interpreter must have pytest and coverage installed."
+            else:
+                status = {0: TestStatus.PASSED, 1: TestStatus.FAILED}.get(
+                    exit_code, TestStatus.EXECUTION_ERROR,
+                )
 
         return ExecutionResult(
             status=status, test_path=test_path, exit_code=exit_code,
