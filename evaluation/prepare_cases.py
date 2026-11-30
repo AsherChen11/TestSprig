@@ -48,8 +48,15 @@ def load_cases(path: Path) -> list[dict]:
     return cases
 
 
-def venv_python(venv: Path) -> Path:
-    return venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+def venv_python(venv: str | Path) -> Path:
+    """Absolute path of a virtual environment's interpreter, e.g. for run_tests(python_executable=...).
+
+    The path is made absolute but not resolved: a venv's python is often a symlink
+    to the base interpreter, and following it would lose the venv's packages.
+    For a prepared case: venv_python(<workspace>/<case id>/venv).
+    """
+    venv = Path(os.path.abspath(venv))
+    return venv / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
 
 
 def case_env(checkout: Path, case: dict) -> dict[str, str]:

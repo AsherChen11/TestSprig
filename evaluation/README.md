@@ -109,7 +109,11 @@ runs/benchmark/
 
 To import the target, run the case's `venv` interpreter with `PYTHONPATH` set to
 the `environment.python_path` entries inside `buggy/` or `fixed/`. The same
-environment serves both versions. During verification the reference test files
+environment serves both versions. For the repository runner, pass the case
+interpreter as `run_tests(..., python_executable=venv_python(<workspace>/<case id>/venv))`
+using `venv_python` from `evaluation/prepare_cases.py`. It returns an absolute
+path even for a relative workspace, and does not follow the venv's symlink to
+the base interpreter, which would lose the case's packages. During verification the reference test files
 are copied from the fixed commit into `buggy/` and restored right after, so
 both checkouts are left clean.
 
