@@ -1,0 +1,70 @@
+{
+  "youtube-dl-11": {
+    "testsprig": {
+      "suite_sha256": "4080481aa61952818041c1329b113f0118a1119c5f0be57d180f26e05e0604e4",
+      "confirmed": true,
+      "evidence": "test_str_to_int_non_string_inputs passes on fixed. The buggy str_to_int applies a string regular expression to a non-string argument and raises TypeError."
+    }
+  },
+  "youtube-dl-17": {
+    "testsprig": {
+      "suite_sha256": "98b4743c3ec131539b10729b83f129a3ba34411a714d1d8f269c223ee9215a33",
+      "confirmed": true,
+      "evidence": "test_param_missing_returns_empty_list passes on fixed. On buggy, cli_bool_option asserts that the missing dictionary value is a bool."
+    }
+  },
+  "youtube-dl-43": {
+    "testsprig": {
+      "suite_sha256": "2016b02e9a486335d72619483f1d708bdaa37a28c08d621774b0b72a1a4b2987",
+      "confirmed": true,
+      "evidence": "The nested-directory examples in test_url_basename_valid_and_invalid_urls pass on fixed. The buggy url_basename returns an empty string for a multi-directory path ending in basename."
+    }
+  },
+  "youtube-dl-37": {
+    "baseline": {
+      "suite_sha256": "116e097e024a7a144d8a91717f3375fce2ece36f2e2e48ffedeac6115e6c96a1",
+      "confirmed": true,
+      "evidence": "test_basic_uppercase_escape passes on fixed. On buggy the replacement callback calls decode on a Python 3 string and raises AttributeError."
+    }
+  },
+  "toolz-a69f8a5c": {
+    "baseline": {
+      "suite_sha256": "7bde02247541b84f83ff8c28098c2f22d1b8d0b5c903069474f88cbe0d15a21d",
+      "confirmed": true,
+      "evidence": "test_accumulate_empty_sequence_no_initial passes on fixed. The buggy generator calls next on an empty sequence and raises RuntimeError instead of producing an empty result."
+    }
+  },
+  "toolz-d2eba037": {
+    "baseline": {
+      "suite_sha256": "e10fc3590502e588fe8831318227a1b930bcf21c4da23ca3f0970923a1bce353",
+      "confirmed": true,
+      "evidence": "test_interpose_empty_sequence passes on fixed. On buggy, interpose advances an empty iterator and raises StopIteration during construction."
+    }
+  },
+  "more-itertools-edb3346f": {
+    "baseline": {
+      "suite_sha256": "79cab8549ece2a6fd88c15ee0cfa4989cdee7e3751b6403734235732452801f6",
+      "confirmed": true,
+      "evidence": "TestNumericRangeReversed.test_reversed_empty passes on fixed. Reversing an empty numeric_range on buggy attempts to index an empty range and raises IndexError."
+    },
+    "testsprig": {
+      "suite_sha256": "415946b980fadaf45cff7f25153db6724ea0cf3be17bfb8f3405b5ad5034c79a",
+      "confirmed": true,
+      "evidence": "test_reversed_empty_numeric_range passes on fixed. On buggy, reversing an empty range raises IndexError before returning an iterator."
+    }
+  },
+  "more-itertools-f51a53bf": {
+    "baseline": {
+      "suite_sha256": "d79dc101547a79a9fd1d66dfdd0cd68a209fc60b189d56cc95c9ff658dbe3c33",
+      "confirmed": true,
+      "evidence": "test_interleave_evenly_empty_iterables passes on fixed. With an empty list of iterables, the buggy implementation indexes lengths_desc[0] and raises IndexError."
+    }
+  },
+  "click-42ee8a1f": {
+    "testsprig": {
+      "suite_sha256": "fe4cc2e0fe8f6bc6732944fe9025a29b9b9c41b5543fa4ad9ef424eb0db87682",
+      "confirmed": true,
+      "evidence": "The empty-string parameter of test_collect_usage_pieces_starts_with_options_metavar_or_empty passes on fixed. On buggy it gets an empty string as a usage piece, which introduces the spurious space when pieces are joined."
+    }
+  }
+}

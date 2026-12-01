@@ -255,3 +255,6 @@ For the report, compare each method's selected attempt and replay logs on the
 same case. Use the revision trigger, changed assertions, coverage and reviewed
 failure to explain an improvement or limitation. Report the pending review
 count alongside confirmed detections.
+
+The [36-case comparison](results/README.md) includes the results tables,
+reviewed detections, execution settings and two examples for the report.
