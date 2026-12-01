@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from keyword import iskeyword
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
@@ -99,6 +100,7 @@ def load_target(path: str | Path) -> TargetSource:
     """Validate and read one UTF-8 Python file without importing or executing it."""
     return _load_file(path)
 
+
 def _resolve_repository(repo_root: str | Path) -> Path:
     """Validate and resolve the repository root directory."""
 
@@ -119,12 +121,13 @@ def _resolve_repository(repo_root: str | Path) -> Path:
 
     return resolved
 
+
 def _resolve_module(repo_root: Path, module_path: str) -> tuple[Path, Path] | None:
     """Resolve a Python module in a flat or src repository layout."""
 
     parts = module_path.split(".")
 
-    if not all(part.isidentifier() for part in parts):
+    if not all(part.isidentifier() and not iskeyword(part) for part in parts):
         return None
 
     for import_root in (repo_root, repo_root / "src"):
@@ -146,17 +149,28 @@ def _resolve_module(repo_root: Path, module_path: str) -> tuple[Path, Path] | No
 
     return None
 
+
 def _resolve_definition(
     tree: ast.Module, symbol: str
 ) -> ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef:
-    """Find a top-level function or class by name."""
+    """Resolve a top-level definition or a qualified class member."""
 
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            if node.name == symbol:
-                return node
+    parts = symbol.split(".")
+    body = tree.body
+    for index, part in enumerate(parts):
+        node = next((item for item in reversed(body)
+                     if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                     and item.name == part), None)
+        if node is None:
+            break
+        if index == len(parts) - 1:
+            return node
+        if not isinstance(node, ast.ClassDef):
+            break
+        body = node.body
 
     raise TargetValidationError(f"Target definition not found: {symbol}")
+
 
 def _extract_signature(
     node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
@@ -179,6 +193,7 @@ def _extract_signature(
 
     return signature
 
+
 def _extract_source_range(
     node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
 ) -> tuple[int, int]:
@@ -194,6 +209,7 @@ def _extract_source_range(
         raise TargetValidationError(f"Cannot determine source range: {node.name}")
 
     return start_line, end_line
+
 
 def _collect_dependencies(
     tree: ast.Module,
@@ -227,20 +243,22 @@ def _collect_dependencies(
 
     return tuple(dependencies)
 
+
 def _collect_existing_tests(
     repo_root: Path,
     module_path: str,
     symbol: str | None,
-    exclude_tests: tuple[str | Path, ...] = ()
+    excluded_test_paths: tuple[str | Path, ...] = ()
 ) -> tuple[str, ...]:
     """Collect existing tests related to the selected target."""
 
     excluded = {
         (repo_root / path).resolve()
-        for path in exclude_tests
+        for path in excluded_test_paths
     }
 
     module_name = module_path.split(".")[-1]
+    symbol_names = symbol.split(".") if symbol is not None else []
     existing_tests = []
 
     for path in sorted(repo_root.rglob("*.py")):
@@ -266,45 +284,38 @@ def _collect_existing_tests(
             module_path in source
             or module_name in source
             or module_name in path.stem
-            or (symbol is not None and symbol in source)
+            or any(name in source for name in symbol_names)
         ):
             existing_tests.append(f"# File: {relative}\n{source}")
 
     return tuple(existing_tests)
 
+
+def _validate_dotted_name(value: str, label: str) -> str:
+    """Validate a dotted Python module or symbol name."""
+    if not isinstance(value, str) or not value.strip():
+        raise TargetValidationError(f"{label} must be a nonempty string.")
+    value = value.strip()
+    if not all(part.isidentifier() and not iskeyword(part) for part in value.split(".")):
+        raise TargetValidationError(f"Invalid {label.lower()}: {value}")
+    return value
+
+
 def load_repository_target(
-    repo_root: str | Path,
-    target: str,
-    exclude_tests: tuple[str | Path, ...] = ()
+    *, repo_root: str | Path, module_path: str, symbol: str | None = None,
+    excluded_test_paths: tuple[str | Path, ...] = ()
 ) -> TargetSource:
-    """Load a function, class, or module from a Python repository."""
+    """Load a module, function, class, or qualified method without executing it."""
 
     repo_root = _resolve_repository(repo_root)
+    module_path = _validate_dotted_name(module_path, "Repository module path")
+    if symbol is not None:
+        symbol = _validate_dotted_name(symbol, "Repository symbol")
 
-    if not isinstance(target, str) or not target.strip():
-        raise TargetValidationError("Repository target must be a nonempty string.")
-
-    target = target.strip()
-    parts = target.split(".")
-
-    if not all(part.isidentifier() for part in parts):
-        raise TargetValidationError(f"Invalid repository target: {target}")
-
-    module_path = target
-    symbol = None
     kind = "module"
-
-    # First, try resolving the entire target as a module.
     resolved = _resolve_module(repo_root, module_path)
-
-    # Otherwise, treat the last component as a function or class.
-    if resolved is None and len(parts) > 1:
-        module_path = ".".join(parts[:-1])
-        symbol = parts[-1]
-        resolved = _resolve_module(repo_root, module_path)
-
     if resolved is None:
-        raise TargetValidationError(f"Repository target not found: {target}")
+        raise TargetValidationError(f"Repository target not found: {module_path}")
 
     path, import_root = resolved
     loaded = _load_file(path, allow_empty=True)
@@ -324,7 +335,7 @@ def load_repository_target(
 
     # Collect repository context.
     dependency_context = _collect_dependencies(tree, node)
-    existing_test_context = _collect_existing_tests(repo_root, module_path, symbol, exclude_tests)
+    existing_test_context = _collect_existing_tests(repo_root, module_path, symbol, excluded_test_paths)
 
     repository = RepositoryContext(
         repo_root=repo_root,
@@ -340,3 +351,22 @@ def load_repository_target(
     )
 
     return replace(loaded, repository=repository)
+
+
+def load_dotted_repository_target(
+    *, repo_root: str | Path, target: str,
+    excluded_test_paths: tuple[str | Path, ...] = ()
+) -> TargetSource:
+    """Resolve the CLI's combined dotted target using the longest module prefix."""
+    repo_root = _resolve_repository(repo_root)
+    target = _validate_dotted_name(target, "Repository target")
+    parts = target.split(".")
+    for count in range(len(parts), 0, -1):
+        module_path = ".".join(parts[:count])
+        if _resolve_module(repo_root, module_path) is not None:
+            return load_repository_target(
+                repo_root=repo_root, module_path=module_path,
+                symbol=".".join(parts[count:]) or None,
+                excluded_test_paths=excluded_test_paths,
+            )
+    raise TargetValidationError(f"Repository target not found: {target}")

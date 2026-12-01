@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from uuid import uuid4
 
-from testsprig.target import load_target, load_repository_target, TargetValidationError
+from testsprig.target import load_target, load_dotted_repository_target, TargetValidationError
 from testsprig.contracts import RunConfig, StopReason
 from testsprig.llm_client import load_model_config, generate_tests
 from testsprig.test_runner import run_tests
@@ -20,7 +20,7 @@ def main() -> int:
 
     parser.add_argument(
         "target",
-        help="Python file path or dotted repository target."
+        help="Python file path or dotted repository target (module, function, class, or method)."
     )
 
     parser.add_argument(
@@ -51,10 +51,10 @@ def main() -> int:
                 raise TargetValidationError("--exclude-test requires --repo.")
             target = load_target(args.target)
         else:
-            target = load_repository_target(
+            target = load_dotted_repository_target(
                 repo_root=args.repo,
                 target=args.target,
-                exclude_tests=tuple(args.exclude_test),
+                excluded_test_paths=tuple(args.exclude_test),
             )
 
         runs_dir = args.output_dir.expanduser().resolve()
