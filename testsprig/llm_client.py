@@ -9,7 +9,9 @@ from __future__ import annotations
 import os
 import re
 import time
+from pathlib import Path
 
+from dotenv import load_dotenv
 from openai import OpenAI, OpenAIError
 
 from .contracts import GenerationResult, ModelConfig, TokenUsage
@@ -22,6 +24,7 @@ _KEY_PATTERN = re.compile(r"sk-\S+")
 
 
 def load_model_config() -> ModelConfig:
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
     model = os.environ.get("TESTSPRIG_MODEL", "").strip()
     if not model:
         raise ValueError("TESTSPRIG_MODEL must name the model to use")

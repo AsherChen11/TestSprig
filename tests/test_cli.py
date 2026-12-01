@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 import run_agent
+from testsprig import llm_client
 from testsprig.contracts import (
     AttemptResult,
     CoverageResult,
@@ -25,6 +26,7 @@ from testsprig.contracts import (
 @pytest.fixture
 def setup_cli(tmp_path, monkeypatch):
     """Create a temporary target and configure the CLI."""
+    monkeypatch.setattr(llm_client, "load_dotenv", lambda *args, **kwargs: False)
     target = tmp_path / "example.py"
     target.write_text(
         "def add(a, b):\n    return a + b\n",
