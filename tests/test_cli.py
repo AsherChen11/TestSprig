@@ -1,3 +1,4 @@
+
 """Tests for the TestSprig command-line interface."""
 
 import sys
@@ -311,7 +312,7 @@ def repository_cli(setup_cli, tmp_path, request):
     package.mkdir(parents=True)
     (package / '__init__.py').write_text('', encoding='utf-8')
     source = package / 'sorting.py'
-    source.write_text('def add(a, b):\n    return a + b\n\nclass Sorter:\n    pass\n', encoding='utf-8')
+    source.write_text('def add(a, b):\n    return a + b\n\nclass Sorter:\n    def sort(self, values):\n        return sorted(values)\n', encoding='utf-8')
     tests = repo / 'tests'
     tests.mkdir()
     for name in ('test_sorting.py', 'test_bug.py', 'test_regression.py'):
@@ -322,6 +323,7 @@ def repository_cli(setup_cli, tmp_path, request):
 @pytest.mark.parametrize(('selection', 'kind', 'symbol'), [
     ('pkg.sorting.add', 'function', 'add'),
     ('pkg.sorting.Sorter', 'class', 'Sorter'),
+    ('pkg.sorting.Sorter.sort', 'function', 'Sorter.sort'),
     ('pkg.sorting', 'module', None),
 ])
 def test_repository_target(repository_cli, fake_agent, monkeypatch, capsys, selection, kind, symbol):
@@ -345,8 +347,13 @@ def test_repository_target(repository_cli, fake_agent, monkeypatch, capsys, sele
     assert 'Module: pkg.sorting' in output
     if symbol is not None:
         assert f'Target symbol: {symbol}' in output
-    if kind == 'function':
+    if symbol == 'add':
         assert 'Signature: def add(a, b)' in output
+    elif symbol == 'Sorter.sort':
+        assert 'Signature: def sort(self, values)' in output
+        assert target.repository.signature == 'def sort(self, values)'
+        assert (target.repository.start_line, target.repository.end_line) == (5, 6)
+        assert target.source == source.read_text(encoding='utf-8')
 
 
 def test_custom_output_directory(repository_cli, fake_agent, monkeypatch, tmp_path):
@@ -372,7 +379,7 @@ def test_exclude_multiple_tests(repository_cli, fake_agent, monkeypatch):
     assert 'test_sorting.py' in context[0]
 
 
-@pytest.mark.parametrize('selection', ['pkg.missing', 'pkg.sorting.missing', 'pkg..sorting'])
+@pytest.mark.parametrize('selection', ['pkg.missing', 'pkg.sorting.missing', 'pkg..sorting', 'pkg.sorting.Sorter.missing', 'pkg.sorting.add.missing'])
 def test_invalid_repository_target(repository_cli, fake_agent, monkeypatch, selection, capsys):
     repo, _, _ = repository_cli
     monkeypatch.setattr(sys, 'argv', ['run_agent.py', selection, '--repo', str(repo)])
@@ -411,3 +418,21 @@ def test_rejects_output_inside_repository(repository_cli, fake_agent, monkeypatc
     assert 'Output directory must be outside' in capsys.readouterr().out
     fake_agent.assert_not_called()
     assert not (repo / 'runs').exists()
+
+
+def test_repository_method_excludes_existing_test(repository_cli, fake_agent, monkeypatch):
+    repo, _, source = repository_cli
+    regression = repo / "tests" / "test_bug.py"
+    regression.write_text("from pkg.sorting import Sorter\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [
+        "run_agent.py", "pkg.sorting.Sorter.sort", "--repo", str(repo),
+        "--exclude-test", "tests/test_bug.py",
+    ])
+    fake_agent.side_effect = lambda **kwargs: make_result(source, kwargs["run_dir"])
+
+    assert run_agent.main() == 0
+    context = fake_agent.call_args.kwargs["target"].repository
+    assert context.kind == "function"
+    assert context.symbol == "Sorter.sort"
+    assert any("test_sorting.py" in entry for entry in context.existing_test_context)
+    assert all("test_bug.py" not in entry for entry in context.existing_test_context)
