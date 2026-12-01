@@ -1,10 +1,10 @@
-"""Tests for read-only validation of a single-file target."""
+"""Tests for standalone and repository target loading."""
 
 from pathlib import Path
 
 import pytest
 
-from testsprig.target import TargetValidationError, load_target
+from testsprig.target import TargetValidationError, load_target, load_repository_target
 
 
 def test_load_valid_file_discovers_top_level_definitions(tmp_path: Path) -> None:
@@ -17,6 +17,7 @@ def test_load_valid_file_discovers_top_level_definitions(tmp_path: Path) -> None
     assert target.path == target_file.resolve()
     assert target.source == source
     assert target.definitions == ("helper", "fetch", "Widget")
+    assert target.repository is None
     assert target_file.read_text(encoding="utf-8") == source
 
 
@@ -88,3 +89,166 @@ def test_reads_utf8_bom_and_module_without_definitions(tmp_path: Path) -> None:
 
     assert target.source == "ANSWER = 42\n"
     assert target.definitions == ()
+
+
+# P1 repository tests
+@pytest.fixture(params=["flat", "src"])
+def repository(tmp_path: Path, request):
+    repo = tmp_path / "repo"
+    import_root = repo if request.param == "flat" else repo / "src"
+    package = import_root / "mypackage"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    source = (
+        "import math\n"
+        "from .helpers import validate\n\n"
+        "def square(x):\n    return x * x\n\n"
+        "@staticmethod\n"
+        "def calculate(x: int) -> float:\n    validate(x)\n    return math.sqrt(square(x))\n\n"
+        "async def fetch(url):\n    return url\n\n"
+        "class Widget:\n    def __init__(self, size=10):\n        self.size = size\n\n"
+        "class Empty:\n    pass\n\n"
+        "def unrelated():\n    pass\n"
+    )
+    module = package / "sorting.py"
+    module.write_text(source, encoding="utf-8")
+    tests = repo / "tests"
+    tests.mkdir()
+    (tests / "test_sorting.py").write_text("from mypackage.sorting import calculate\n", encoding="utf-8")
+    (tests / "test_bug.py").write_text("from mypackage.sorting import calculate\n# regression\n", encoding="utf-8")
+    (tests / "test_database.py").write_text("def test_database():\n    pass\n", encoding="utf-8")
+    return repo, import_root, module
+
+
+def test_repository_function(repository):
+    repo, import_root, module = repository
+    source = module.read_text(encoding="utf-8")
+    target = load_repository_target(repo, "mypackage.sorting.calculate")
+    context = target.repository
+
+    assert context is not None
+    assert target.path == module.resolve()
+    assert target.source == source
+    assert target.definitions == ("square", "calculate", "fetch", "Widget", "Empty", "unrelated")
+    assert context.repo_root == repo.resolve()
+    assert context.import_root == import_root.resolve()
+    assert context.module_path == "mypackage.sorting"
+    assert context.kind == "function"
+    assert context.symbol == "calculate"
+    assert context.signature == "def calculate(x: int) -> float"
+    assert (context.start_line, context.end_line) == (7, 10)
+    assert module.read_text(encoding="utf-8") == source
+
+
+def test_repository_async_function(repository):
+    repo, _, _ = repository
+    context = load_repository_target(repo, "mypackage.sorting.fetch").repository
+    assert context is not None
+    assert context.kind == "function"
+    assert context.signature == "async def fetch(url)"
+
+
+@pytest.mark.parametrize("symbol, signature", [("Widget", "def __init__(self, size=10)"), ("Empty", None)])
+def test_repository_class(repository, symbol, signature):
+    repo, _, _ = repository
+    context = load_repository_target(repo, f"mypackage.sorting.{symbol}").repository
+    assert context is not None
+    assert context.kind == "class"
+    assert context.symbol == symbol
+    assert context.signature == signature
+    assert context.start_line is not None
+    assert context.end_line >= context.start_line
+
+
+def test_repository_module(repository):
+    repo, _, module = repository
+    target = load_repository_target(repo, "mypackage.sorting")
+    assert target.path == module.resolve()
+    assert target.repository is not None
+    assert target.repository.kind == "module"
+    assert target.repository.symbol is None
+    assert target.repository.signature is None
+    assert target.repository.start_line is None
+    assert target.repository.end_line is None
+
+
+def test_repository_empty_package(repository):
+    repo, _, module = repository
+    target = load_repository_target(repo, "mypackage")
+    assert target.path == module.parent / "__init__.py"
+    assert target.source == ""
+    assert target.definitions == ()
+    assert target.repository is not None
+    assert target.repository.kind == "module"
+
+
+def test_repository_dependency_context(repository):
+    repo, _, _ = repository
+    context = load_repository_target(repo, "mypackage.sorting.calculate").repository
+    assert context is not None
+    assert "import math" in context.dependency_context
+    assert "from .helpers import validate" in context.dependency_context
+    assert "def square(x):\n    return x * x" in context.dependency_context
+    assert not any("def unrelated" in item for item in context.dependency_context)
+
+
+def test_repository_existing_test_context(repository):
+    repo, _, _ = repository
+    context = load_repository_target(repo, "mypackage.sorting.calculate").repository
+    assert context is not None
+    assert len(context.existing_test_context) == 2
+    assert any("test_sorting.py" in item for item in context.existing_test_context)
+    assert any("test_bug.py" in item for item in context.existing_test_context)
+    assert not any("test_database.py" in item for item in context.existing_test_context)
+
+
+@pytest.mark.parametrize("absolute", [False, True])
+def test_repository_excludes_existing_tests(repository, absolute):
+    repo, _, _ = repository
+    excluded = Path("tests/test_bug.py")
+    if absolute:
+        excluded = repo / excluded
+    context = load_repository_target(repo, "mypackage.sorting.calculate", exclude_tests=(excluded,)).repository
+    assert context is not None
+    assert len(context.existing_test_context) == 1
+    assert "test_sorting.py" in context.existing_test_context[0]
+    assert "regression" not in context.existing_test_context[0]
+
+
+@pytest.mark.parametrize("name", ["", "mypackage..sorting", "mypackage/sorting", "mypackage.sorting.bad-name"])
+def test_repository_rejects_invalid_target(repository, name):
+    repo, _, _ = repository
+    with pytest.raises(TargetValidationError):
+        load_repository_target(repo, name)
+
+
+def test_repository_rejects_missing_module(repository):
+    repo, _, _ = repository
+    with pytest.raises(TargetValidationError, match="Repository target not found"):
+        load_repository_target(repo, "missing_package.missing_module")
+
+
+def test_repository_rejects_missing_symbol(repository):
+    repo, _, _ = repository
+    with pytest.raises(TargetValidationError, match="Target definition not found"):
+        load_repository_target(repo, "mypackage.sorting.missing")
+
+
+def test_repository_rejects_missing_directory(tmp_path):
+    with pytest.raises(TargetValidationError, match="Repository does not exist"):
+        load_repository_target(tmp_path / "missing", "mypackage")
+
+
+def test_repository_rejects_file_as_root(tmp_path):
+    path = tmp_path / "file.py"
+    path.write_text("", encoding="utf-8")
+    with pytest.raises(TargetValidationError, match="Repository is not a directory"):
+        load_repository_target(path, "mypackage")
+
+
+def test_repository_does_not_execute_source(tmp_path):
+    module = tmp_path / "danger.py"
+    module.write_text("raise RuntimeError('must not execute')\n\ndef f():\n    pass\n", encoding="utf-8")
+    target = load_repository_target(tmp_path, "danger.f")
+    assert target.repository is not None
+    assert target.repository.symbol == "f"

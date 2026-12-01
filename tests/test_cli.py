@@ -1,4 +1,3 @@
-
 """Tests for the TestSprig command-line interface."""
 
 import sys
@@ -302,3 +301,113 @@ def test_result_output(setup_cli, fake_agent, capsys):
     assert "Total attempts: 1" in output
     assert "Elapsed time: 0.50s" in output
     assert "Results saved to:" in output
+
+
+@pytest.fixture(params=['flat', 'src'])
+def repository_cli(setup_cli, tmp_path, request):
+    repo = tmp_path / 'repository'
+    import_root = repo / 'src' if request.param == 'src' else repo
+    package = import_root / 'pkg'
+    package.mkdir(parents=True)
+    (package / '__init__.py').write_text('', encoding='utf-8')
+    source = package / 'sorting.py'
+    source.write_text('def add(a, b):\n    return a + b\n\nclass Sorter:\n    pass\n', encoding='utf-8')
+    tests = repo / 'tests'
+    tests.mkdir()
+    for name in ('test_sorting.py', 'test_bug.py', 'test_regression.py'):
+        (tests / name).write_text('from pkg.sorting import add\n', encoding='utf-8')
+    return repo, import_root, source
+
+
+@pytest.mark.parametrize(('selection', 'kind', 'symbol'), [
+    ('pkg.sorting.add', 'function', 'add'),
+    ('pkg.sorting.Sorter', 'class', 'Sorter'),
+    ('pkg.sorting', 'module', None),
+])
+def test_repository_target(repository_cli, fake_agent, monkeypatch, capsys, selection, kind, symbol):
+    repo, import_root, source = repository_cli
+    monkeypatch.setattr(sys, 'argv', ['run_agent.py', selection, '--repo', str(repo)])
+    fake_agent.side_effect = lambda **kwargs: make_result(source, kwargs['run_dir'])
+
+    assert run_agent.main() == 0
+    fake_agent.assert_called_once()
+    kwargs = fake_agent.call_args.kwargs
+    target = kwargs['target']
+    assert target.path == source.resolve()
+    assert target.repository.repo_root == repo.resolve()
+    assert target.repository.import_root == import_root.resolve()
+    assert target.repository.module_path == 'pkg.sorting'
+    assert target.repository.kind == kind
+    assert target.repository.symbol == symbol
+    assert not kwargs['run_dir'].is_relative_to(repo)
+    output = capsys.readouterr().out
+    assert f'Target kind: {kind}' in output
+    assert 'Module: pkg.sorting' in output
+    if symbol is not None:
+        assert f'Target symbol: {symbol}' in output
+    if kind == 'function':
+        assert 'Signature: def add(a, b)' in output
+
+
+def test_custom_output_directory(repository_cli, fake_agent, monkeypatch, tmp_path):
+    repo, _, source = repository_cli
+    output = tmp_path / 'custom_results'
+    monkeypatch.setattr(sys, 'argv', ['run_agent.py', 'pkg.sorting', '--repo', str(repo), '--output-dir', str(output)])
+    fake_agent.side_effect = lambda **kwargs: make_result(source, kwargs['run_dir'])
+
+    assert run_agent.main() == 0
+    run_dir = fake_agent.call_args.kwargs['run_dir']
+    assert run_dir.parent == output.resolve()
+    assert run_dir.is_dir()
+
+
+def test_exclude_multiple_tests(repository_cli, fake_agent, monkeypatch):
+    repo, _, source = repository_cli
+    monkeypatch.setattr(sys, 'argv', ['run_agent.py', 'pkg.sorting.add', '--repo', str(repo), '--exclude-test', 'tests/test_bug.py', '--exclude-test', 'tests/test_regression.py'])
+    fake_agent.side_effect = lambda **kwargs: make_result(source, kwargs['run_dir'])
+
+    assert run_agent.main() == 0
+    context = fake_agent.call_args.kwargs['target'].repository.existing_test_context
+    assert len(context) == 1
+    assert 'test_sorting.py' in context[0]
+
+
+@pytest.mark.parametrize('selection', ['pkg.missing', 'pkg.sorting.missing', 'pkg..sorting'])
+def test_invalid_repository_target(repository_cli, fake_agent, monkeypatch, selection, capsys):
+    repo, _, _ = repository_cli
+    monkeypatch.setattr(sys, 'argv', ['run_agent.py', selection, '--repo', str(repo)])
+    assert run_agent.main() == 2
+    assert 'Error:' in capsys.readouterr().out
+    fake_agent.assert_not_called()
+    assert not Path('runs').exists()
+
+
+def test_missing_repository(setup_cli, fake_agent, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(sys, 'argv', ['run_agent.py', 'pkg.sorting', '--repo', str(tmp_path / 'missing')])
+    assert run_agent.main() == 2
+    assert 'Repository does not exist' in capsys.readouterr().out
+    fake_agent.assert_not_called()
+    assert not Path('runs').exists()
+
+
+def test_exclude_test_requires_repo(setup_cli, fake_agent, monkeypatch, capsys):
+    monkeypatch.setattr(sys, 'argv', ['run_agent.py', str(setup_cli), '--exclude-test', 'test_bug.py'])
+    assert run_agent.main() == 2
+    assert '--exclude-test requires --repo' in capsys.readouterr().out
+    fake_agent.assert_not_called()
+    assert not Path('runs').exists()
+
+
+@pytest.mark.parametrize('explicit_output', [True, False])
+def test_rejects_output_inside_repository(repository_cli, fake_agent, monkeypatch, capsys, explicit_output):
+    repo, _, _ = repository_cli
+    args = ['run_agent.py', 'pkg.sorting', '--repo', str(repo)]
+    if explicit_output:
+        args += ['--output-dir', str(repo / 'runs')]
+    else:
+        monkeypatch.chdir(repo)
+    monkeypatch.setattr(sys, 'argv', args)
+    assert run_agent.main() == 2
+    assert 'Output directory must be outside' in capsys.readouterr().out
+    fake_agent.assert_not_called()
+    assert not (repo / 'runs').exists()

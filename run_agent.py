@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from uuid import uuid4
 
-from testsprig.target import load_target, TargetValidationError
+from testsprig.target import load_target, load_repository_target, TargetValidationError
 from testsprig.contracts import RunConfig, StopReason
 from testsprig.llm_client import load_model_config, generate_tests
 from testsprig.test_runner import run_tests
@@ -15,19 +15,53 @@ from testsprig.agent import run_agent
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate unit tests for a Python file."
+        description="Generate unit tests for a Python file or repository target."
     )
 
     parser.add_argument(
         "target",
-        help="Path to the Python file to test."
+        help="Python file path or dotted repository target."
+    )
+
+    parser.add_argument(
+        "--repo",
+        type=Path,
+        default=None,
+        help="Path to the target repository."
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("runs"),
+        help="Directory for run artifacts (default: runs)."
+    )
+    parser.add_argument(
+        "--exclude-test",
+        action="append",
+        default=[],
+        help="Existing test file to exclude from context; repeat as needed."
     )
 
     args = parser.parse_args()
 
     # Load target and configuration
     try:
-        target = load_target(args.target)
+        if args.repo is None:
+            if args.exclude_test:
+                raise TargetValidationError("--exclude-test requires --repo.")
+            target = load_target(args.target)
+        else:
+            target = load_repository_target(
+                repo_root=args.repo,
+                target=args.target,
+                exclude_tests=tuple(args.exclude_test),
+            )
+
+        runs_dir = args.output_dir.expanduser().resolve()
+        if target.repository is not None and runs_dir.is_relative_to(target.repository.repo_root):
+            raise TargetValidationError(
+                "Output directory must be outside the target repository. Use --output-dir."
+            )
         model_config = load_model_config()
 
         config = RunConfig(
@@ -36,13 +70,12 @@ def main() -> int:
             max_revisions=2,
         )
 
-    except (TargetValidationError, ValueError) as exc:
+    except (TargetValidationError, ValueError, OSError) as exc:
         print(f"Error: {exc}")
         return 2
 
     # Create a unique run directory
     try:
-        runs_dir = Path("runs").resolve()
         runs_dir.mkdir(parents=True, exist_ok=True)
 
         run_dir = runs_dir / f"run_{uuid4().hex}"
@@ -55,6 +88,16 @@ def main() -> int:
     # Display configuration
     print(f"Target loaded: {target.path}")
     print(f"Definitions found: {', '.join(target.definitions)}")
+    if target.repository is not None:
+        repository = target.repository
+        print(f"Repository: {repository.repo_root}")
+        print(f"Import root: {repository.import_root}")
+        print(f"Module: {repository.module_path}")
+        print(f"Target kind: {repository.kind}")
+        if repository.symbol is not None:
+            print(f"Target symbol: {repository.symbol}")
+        if repository.signature is not None:
+            print(f"Signature: {repository.signature}")
     print(f"Model: {config.model.model}")
     print(f"Test timeout: {config.test_timeout_seconds}s")
     print(f"Max revisions: {config.max_revisions}")
