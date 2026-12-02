@@ -208,7 +208,9 @@ you use `--summarize`.
 percentage. Missing observations are JSON null or blank CSV cells.
 
 - **Executable-suite rate** counts selected suites whose fixed replay completed
-  with pytest exit 0 or 1, divided by all evaluated cases. This suite-level
+  with pytest exit 0 or 1, divided by all evaluated cases. For exit 0 the
+  evaluator reads the pytest JUnit report. A replay with zero test cases or
+  only skipped cases counts as neither passing nor executable. This suite-level
   metric includes ordinary test failures. Missing suites count against the rate.
 - **Coverage** is mean fixed-replay target-file statement coverage across cases
   with measured data, including measured zeroes. Each mean has a case count.
@@ -217,7 +219,7 @@ percentage. Missing observations are JSON null or blank CSV cells.
   fixed checkout to scratch, verifies that the unchanged suite still passes,
   and replaces each of the first five explicit non-None return expressions in
   target source order with None, one at a time. Both methods use the same
-  operator, limit and timeout. Exit 1 kills a mutant, exit 0 survives.
+  operator, limit and timeout. Exit 1 kills a mutant. A passing replay with at least one non-skipped case survives.
   Other outcomes remain in the logs and are excluded from the denominator.
   Equivalent mutants can survive. Targets without eligible returns have no
   score. Set `--max-mutants 0` to disable this metric.

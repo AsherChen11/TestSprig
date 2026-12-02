@@ -4,7 +4,7 @@ Both methods detected 5 of 36 bugs. They agreed on one detection, reversing an e
 
 | Metric | One-shot baseline | TestSprig |
 | --- | ---: | ---: |
-| Executable suites on fixed (pytest exit 0 or 1) | 30/36 | 32/36 |
+| Executable suites on fixed | 30/36 | 32/36 |
 | Suites passing on fixed | 5/36 | 8/36 |
 | Confirmed real bugs detected | 5/36 | 5/36 |
 | Mean target-file line coverage (cases measured) | 26.66% (31) | 26.63% (33) |
@@ -15,7 +15,7 @@ Both methods detected 5 of 36 bugs. They agreed on one detection, reversing an e
 | Recorded input / output tokens | 1,389,272 / 48,226 | 1,452,420 / 56,076 |
 | Cases with known token usage | 32/36 | 33/36 |
 
-Seven model calls timed out. Their cases remain in the executable-suite and detection denominators. Their token counts are unknown. Mutation scoring used the same return-expression replacement for both methods and required a passing fixed suite and scratch control. The small, differently sized mutant pools limit comparisons of the two perfect kill rates.
+All 13 fixed replays with exit 0 reported at least one passing test. Excluding all-skipped suites therefore preserves the reported rates. Seven model calls timed out. Their cases remain in the executable-suite and detection denominators. Their token counts are unknown. Mutation scoring used the same return-expression replacement for both methods and required a passing fixed suite and scratch control. The small, differently sized mutant pools limit comparisons of the two perfect kill rates.
 
 ## Two cases for the report
 

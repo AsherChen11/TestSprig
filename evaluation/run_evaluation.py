@@ -13,6 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from uuid import uuid4
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -78,12 +79,20 @@ def mutants(target, limit):
 
 def replay(target, code, directory, runner):
     directory.mkdir()
+    report = directory / "pytest.xml"
     result = runner(target=target, test_code=code, attempt_dir=directory,
-                    timeout_seconds=TEST_TIMEOUT_SECONDS)
+                    timeout_seconds=TEST_TIMEOUT_SECONDS, junit_xml=report)
     if result.test_path.read_bytes() != code.encode():
         raise ValueError(f"Suite changed during replay in {directory}")
-    save(directory / "execution.json", to_jsonable(result))
-    return result
+    status = result.status.value
+    if result.status == TestStatus.PASSED:
+        cases = ElementTree.parse(report).findall(".//testcase")
+        if not cases:
+            status = "no_tests"
+        elif all(case.find("skipped") is not None for case in cases):
+            status = "all_skipped"
+    save(directory / "execution.json", {**to_jsonable(result), "scored_status": status})
+    return result, status
 
 
 def mutation_results(case, fixed, code, directory, runner, limit):
@@ -94,13 +103,13 @@ def mutation_results(case, fixed, code, directory, runner, limit):
             root = Path(tmp).resolve() / "fixed"
             shutil.copytree(fixed.repository.repo_root, root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
             target = target_at(case, root)
-            control = replay(target, code, directory / "mutation-control", runner)
-            if control.status != TestStatus.PASSED:
+            _, control_status = replay(target, code, directory / "mutation-control", runner)
+            if control_status != TestStatus.PASSED.value:
                 return [], "unmodified scratch checkout did not pass"
             for i, (line, source) in enumerate(variants):
                 target.path.write_bytes(source)
-                outcome = replay(target, code, directory / f"mutant-{i}", runner)
-                records.append({"line": line, "status": outcome.status.value})
+                _, status = replay(target, code, directory / f"mutant-{i}", runner)
+                records.append({"line": line, "status": status})
     return records, None if variants else "no selected mutants"
 
 
@@ -146,8 +155,8 @@ def evaluate_case(case, prepared, out, model, limit, generate=generate_tests):
             code = suite.decode("utf-8")
             row["suite_sha256"] = hashlib.sha256(suite).hexdigest()
             for version, target in [("fixed", fixed), ("buggy", buggy)]:
-                execution = replay(target, code, directory / version, runner)
-                row[version] = execution.status.value
+                execution, status = replay(target, code, directory / version, runner)
+                row[version] = status
                 if version == "fixed":
                     coverage = read_coverage(target=target, execution=execution)
                     row.update(coverage=coverage.percent, coverage_unavailable_reason=coverage.unavailable_reason)
