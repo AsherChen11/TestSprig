@@ -134,6 +134,7 @@ def run_tests(
     *, target: TargetSource, test_code: str,
     attempt_dir: Path, timeout_seconds: float,
     python_executable: Path | None = None,
+    junit_xml: Path | None = None,
 ) -> ExecutionResult:
     """Execute generated tests once. Bind the target interpreter in repository mode."""
 
@@ -158,6 +159,7 @@ def run_tests(
         "run", f"--rcfile={os.devnull}", f"--data-file={coverage_path}",
         "-m", "pytest", "-c", os.devnull, "--noconftest", "-s", "-q",
         f"--rootdir={attempt_dir}", f"--basetemp={attempt_dir / '.pytest_tmp'}",
+        *([f"--junitxml={junit_xml}"] if junit_xml is not None else []),
         str(test_path),
     ]
     job = None

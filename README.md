@@ -134,3 +134,16 @@ pytest command above; agent implementation and integration checks remain pending
 Continue using `load_target` and `TargetSource` from `testsprig.target`; the
 contract does not introduce a replacement target type. The document assigns
 the five workstreams and defines the shared boundaries for parallel development.
+
+## Benchmark evaluation
+
+Prepare and compare the pilot function and method cases from the repository root:
+
+```bash
+python evaluation/prepare_cases.py --case tqdm-1 --case cachetools-bcf9e817
+python evaluation/run_evaluation.py --case tqdm-1 --case cachetools-bcf9e817
+```
+
+Each evaluation saves both methods’ selected suites, fixed and buggy replay
+logs, per-case metrics and a summary table. The [evaluation guide](evaluation/README.md#reproduce-the-comparison)
+covers setup, full-benchmark commands, scoring denominators and detection review.

@@ -177,12 +177,86 @@ ends with stopping reason `max_revisions`, because its revision budget is zero.
 Both methods record API calls, input and output tokens, and elapsed time in
 `result.json`; report the totals per method, not only per call.
 
-## Current limitation
+## Reproduce the comparison
 
-The benchmark targets are modules inside repositories that import other modules
-of their package. Running the benchmark end to end needs `load_repository_target`
-(workstream 1) and a runner that uses the case environment and import root
-(workstream 3). The baseline delegates to `run_agent`, so it picks up both
-without modification as long as the `run_agent` signature is unchanged. The
-baseline CLI above accepts a standalone file; for benchmark cases, call
-`run_baseline()` with the resolved `TargetSource`.
+From the root, install the pinned requirements in the controller environment and
+configure the model as described in the main README. Use Python 3.12 for the
+case environments. To evaluate the pilot function and a qualified method:
+
+```bash
+python evaluation/prepare_cases.py --case tqdm-1 --case cachetools-bcf9e817
+python evaluation/run_evaluation.py --case tqdm-1 --case cachetools-bcf9e817 --max-mutants 5
+```
+
+Omit both case filters from both commands for the full manifest. Use the same
+`--workspace` for preparation and evaluation. The evaluator prints its fresh
+run directory under `runs/evaluation/`. It records the case manifest entries,
+model settings and scoring limits in `settings.json`. Each case contains
+`baseline/` and `testsprig/` with generation attempts, the selected suite
+index, its SHA-256, separate fixed/buggy replay logs and `metrics.json`.
+The evaluator checks the pinned commits and checkout cleanliness, binds the
+case interpreter for all executions and verifies the initial prompts match.
+
+### Read the summary
+
+`case_results.csv` places both methods next to each other for each case. Use it
+to compare the selected attempt, fixed and buggy outcomes, coverage, mutation
+counts, time, tokens and detection review evidence. Both CSVs update when
+you use `--summarize`.
+
+`summary.csv` has one row per method. Rates are fractions. Coverage is a
+percentage. Missing observations are JSON null or blank CSV cells.
+
+- **Executable-suite rate** counts selected suites whose fixed replay completed
+  with pytest exit 0 or 1, divided by all evaluated cases. For exit 0 the
+  evaluator reads the pytest JUnit report. A replay with zero test cases or
+  only skipped cases counts as neither passing nor executable. This suite-level
+  metric includes ordinary test failures. Missing suites count against the rate.
+- **Coverage** is mean fixed-replay target-file statement coverage across cases
+  with measured data, including measured zeroes. Each mean has a case count.
+- **Mutation score** is killed / (killed + survived) across mutants with a
+  completed test outcome. For each passing suite, the evaluator copies the
+  fixed checkout to scratch, verifies that the unchanged suite still passes,
+  and replaces each of the first five explicit non-None return expressions in
+  target source order with None, one at a time. Both methods use the same
+  operator, limit and timeout. Exit 1 kills a mutant. A passing replay with at least one non-skipped case survives.
+  Other outcomes remain in the logs and are excluded from the denominator.
+  Equivalent mutants can survive. Targets without eligible returns have no
+  score. Set `--max-mutants 0` to disable this metric.
+- **Confirmed real-bug detection rate** is reviewed detections / all evaluated
+  cases. Fixed-pass/buggy-fail pairs start as pending. Inspect the suite and
+  both replay logs: identify the same test, verify it actually ran and passed
+  on fixed, and confirm that its assertion or exception on buggy is caused
+  by the target behavior. Reject fixture failures, import errors, skips,
+  hard-coded checkout paths, nondeterminism and unrelated failures.
+- **Runtime and usage** report mean summed generation seconds, pipeline seconds
+  from initial prompting through final attempt selection, API calls and tokens.
+  Replay, mutation scoring and human review are outside pipeline timing.
+  Unknown usage is excluded per field and the contributing case count is saved.
+
+To record a decision, create `reviews.json` inside the evaluation run. Use the
+case ID and method as keys. Copy the hash from that method's metrics and give
+the test name and traceback or other evidence supporting the decision:
+
+```json
+{"tqdm-1": {"testsprig": {
+  "suite_sha256": "<hash from metrics.json>",
+  "confirmed": true,
+  "evidence": "<test name, fixed outcome, and reason for the buggy failure>"
+}}}
+```
+
+Set `confirmed` to false for an unrelated failure. Regenerate the summary
+without running tests or making model calls:
+
+```bash
+python evaluation/run_evaluation.py --summarize runs/evaluation/<run-id>
+```
+
+For the report, compare each method's selected attempt and replay logs on the
+same case. Use the revision trigger, changed assertions, coverage and reviewed
+failure to explain an improvement or limitation. Report the pending review
+count alongside confirmed detections.
+
+The [36-case comparison](results/README.md) includes the results tables,
+reviewed detections, execution settings and two examples for the report.

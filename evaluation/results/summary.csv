@@ -1,0 +1,3 @@
+method,cases,executable,executable_rate,confirmed,pending_review,confirmed_detection_rate,mutants_selected,mutants_measured,mutants_killed,mutation_score,coverage_cases,coverage_mean,generation_seconds_cases,generation_seconds_mean,pipeline_seconds_cases,pipeline_seconds_mean,api_calls_cases,api_calls_mean,input_tokens_cases,input_tokens_mean,output_tokens_cases,output_tokens_mean
+baseline,36,30,0.8333333333333334,5,0,0.1388888888888889,5,5,5,1.0,31,26.66156474655567,36,25.446148995474182,36,28.51589311805664,36,1.0,32,43414.75,32,1507.0625
+testsprig,36,32,0.8888888888888888,5,0,0.1388888888888889,13,13,13,1.0,33,26.630513977288086,36,25.802168902885267,36,27.03315390160747,36,1.0555555555555556,33,44012.72727272727,33,1699.2727272727273
