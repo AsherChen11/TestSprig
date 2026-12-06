@@ -1,0 +1,614 @@
+{
+  "schema_version": 1,
+  "description": "Cases (excluding clear_wins) where TestSprig revised in at least half of its pilot and evaluation runs. Revision is needed but does not yet win reliably. See evaluation/README.md.",
+  "cases": [
+    {
+      "id": "astroid-55e05948",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "astroid",
+        "fix_commit_url": "https://github.com/pylint-dev/astroid/commit/55e059486586f327fb837a2ad5ad9b2a36a6ef75"
+      },
+      "repository": "https://github.com/pylint-dev/astroid.git",
+      "buggy_commit": "5748d84d38e7a44ae1f6971ef83c7eea6aeb9bd7",
+      "fixed_commit": "55e059486586f327fb837a2ad5ad9b2a36a6ef75",
+      "target": {
+        "file": "astroid/protocols.py",
+        "symbol": "starred_assigned_stmts",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "typing_extensions==4.11.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_protocols.py"
+        ],
+        "node_ids": [
+          "tests/test_protocols.py::ProtocolTests::test_assigned_stmts_starred_for_opaque_inner_element",
+          "tests/test_protocols.py::ProtocolTests::test_inference_starred_for_opaque_inner_element"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_protocols.py"
+      ],
+      "bug_note": "Fix crash inferring a nested starred target over an opaque element (#3379)"
+    },
+    {
+      "id": "autopep8-171aa6ef",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "autopep8",
+        "fix_commit_url": "https://github.com/hhatto/autopep8/commit/171aa6ef4ead4c151dfdc743eceec3ff749a8df1"
+      },
+      "repository": "https://github.com/hhatto/autopep8.git",
+      "buggy_commit": "40bcf6f126f11f6957f7b2c31d880245843b2242",
+      "fixed_commit": "171aa6ef4ead4c151dfdc743eceec3ff749a8df1",
+      "target": {
+        "file": "autopep8.py",
+        "symbol": "FixPEP8.fix_w504",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pycodestyle==2.11.1",
+          "tomli==2.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_autopep8.py"
+        ],
+        "node_ids": [
+          "test/test_autopep8.py::SystemTests::test_w504_comment_on_first_line",
+          "test/test_autopep8.py::SystemTests::test_w504_comment_on_second_line",
+          "test/test_autopep8.py::SystemTests::test_w504_comment_on_each_lines"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_autopep8.py"
+      ],
+      "bug_note": "Fix issue with W504 that causes a syntax error if there are comment"
+    },
+    {
+      "id": "click-ac6a2acf",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "click",
+        "fix_commit_url": "https://github.com/pallets/click/commit/ac6a2acfdb4550c35ce69ce54db502ba96c96324"
+      },
+      "repository": "https://github.com/pallets/click.git",
+      "buggy_commit": "884af5c20fdc95c9c7352df35c37273391464fb9",
+      "fixed_commit": "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+      "target": {
+        "file": "src/click/shell_completion.py",
+        "symbol": "_resolve_context",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_shell_completion.py"
+        ],
+        "node_ids": [
+          "tests/test_shell_completion.py::test_nested_group"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_shell_completion.py"
+      ],
+      "bug_note": "Fix shell completion for nested groups"
+    },
+    {
+      "id": "croniter-09555e33",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/09555e33e1efe95bdc1960e7aeaac860b63d6d1c"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "7e0174640dd7c000656cf9fb7e0daca950863600",
+      "fixed_commit": "09555e33e1efe95bdc1960e7aeaac860b63d6d1c",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter._get_next",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_std_dst3"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "Changed lag_hours comparison to absolute to manage dst boundary when getting previous"
+    },
+    {
+      "id": "croniter-269121b8",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/269121b8c08e054afaba056062c60b5c73acd133"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "f1f3b2e144ee4dedd68585e5d22af6b776de6127",
+      "fixed_commit": "269121b8c08e054afaba056062c60b5c73acd133",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter._get_low_from_current_date_number",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_second",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_year",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_second_and_year_no_longer_raise",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_seconds_and_years_invariants",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_seconds_phase_matches_minutes"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "Fix expand_from_start_time raising ValueError in the seconds and years fields (#254)"
+    },
+    {
+      "id": "croniter-490413b9",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/490413b9fe944d53388a7e5dcd3329b0aa8345f2"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "d019889948a7dfcff4af662c1fad77de67102899",
+      "fixed_commit": "490413b9fe944d53388a7e5dcd3329b0aa8345f2",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter.match_range",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_match_handle_bad_cron"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "ensure match return false when not time available (#81)"
+    },
+    {
+      "id": "croniter-66c0dece",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/66c0deceee632b7fbbde78037391aa8bf4ed9759"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "2e18e2e34dc8885342af0c272ac1eaaf46ff8356",
+      "fixed_commit": "66c0deceee632b7fbbde78037391aa8bf4ed9759",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter.__init__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_milliseconds"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "(fix#107): microsecond threshold"
+    },
+    {
+      "id": "croniter-7a4ab371",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/7a4ab3715c5bd3181c9ea6e6335cf56fd1ba80b7"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "a161c4e45cac4677c17512b7b98654702f898572",
+      "fixed_commit": "7a4ab3715c5bd3181c9ea6e6335cf56fd1ba80b7",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter.value_alias",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_dow7_sunday_in_second_and_year_forms"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "fix: accept day-of-week 7 (Sunday) in the seconds and year cron forms (#263)"
+    },
+    {
+      "id": "html2text-b053a5ab",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "html2text",
+        "fix_commit_url": "https://github.com/Alir3z4/html2text/commit/b053a5ab06f39bd1d55d7af23f321abdc15d5e99"
+      },
+      "repository": "https://github.com/Alir3z4/html2text.git",
+      "buggy_commit": "ff0db816d31eeb711cf0299e94cbd99526325bdd",
+      "fixed_commit": "b053a5ab06f39bd1d55d7af23f321abdc15d5e99",
+      "target": {
+        "file": "html2text/__init__.py",
+        "symbol": "HTML2Text.handle_tag",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_html2text.py"
+        ],
+        "node_ids": [
+          "test/test_html2text.py::test_strong_emptied"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_html2text.py"
+      ],
+      "bug_note": "Fixes #409: `IndexError` on empty strong mark on version. (#410)"
+    },
+    {
+      "id": "mistune-ac53009e",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "mistune",
+        "fix_commit_url": "https://github.com/lepture/mistune/commit/ac53009ecee7c8bd463c6bc18da885bf20a0167b"
+      },
+      "repository": "https://github.com/lepture/mistune.git",
+      "buggy_commit": "34f5a77789a03d7a196f19ee029a3a7aea724da1",
+      "fixed_commit": "ac53009ecee7c8bd463c6bc18da885bf20a0167b",
+      "target": {
+        "file": "src/mistune/toc.py",
+        "symbol": "render_toc_ul",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_hooks.py"
+        ],
+        "node_ids": [
+          "tests/test_hooks.py::TestTocHook::test_render_empty_toc"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_hooks.py"
+      ],
+      "bug_note": "fix: fix render_toc_url method for rendering empty iterable, via #407"
+    },
+    {
+      "id": "mpmath-373bdd6d",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "mpmath",
+        "fix_commit_url": "https://github.com/mpmath/mpmath/commit/373bdd6da7fc321b9d6a6c981e14e394a0628e49"
+      },
+      "repository": "https://github.com/mpmath/mpmath.git",
+      "buggy_commit": "f051d33ea19e88252402462787ce66fbefeaeae4",
+      "fixed_commit": "373bdd6da7fc321b9d6a6c981e14e394a0628e49",
+      "target": {
+        "file": "mpmath/functions/expintegrals.py",
+        "symbol": "betainc",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "mpmath/tests/test_functions2.py"
+        ],
+        "node_ids": [
+          "mpmath/tests/test_functions2.py::test_issue_569"
+        ]
+      },
+      "excluded_from_context": [
+        "mpmath/tests/test_functions2.py"
+      ],
+      "bug_note": "Trivial fix in betainc() for x1==x2"
+    },
+    {
+      "id": "pyupgrade-2a88a9aa",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pyupgrade",
+        "fix_commit_url": "https://github.com/asottile/pyupgrade/commit/2a88a9aa9b1aba0af44447053cb5c3e4731e1e27"
+      },
+      "repository": "https://github.com/asottile/pyupgrade.git",
+      "buggy_commit": "5f1d0a993cca7c67a73d9fb740e939accac83b2f",
+      "fixed_commit": "2a88a9aa9b1aba0af44447053cb5c3e4731e1e27",
+      "target": {
+        "file": "pyupgrade.py",
+        "symbol": "_fix_new_style_classes",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "tokenize-rt==5.2.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/pyupgrade_test.py"
+        ],
+        "node_ids": [
+          "tests/pyupgrade_test.py::test_fix_new_style_classes_py3only"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/pyupgrade_test.py"
+      ],
+      "bug_note": "Fix new-style-class rewrite with metaclasses"
+    },
+    {
+      "id": "simpleeval-a62bd734",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "simpleeval",
+        "fix_commit_url": "https://github.com/danthedeckie/simpleeval/commit/a62bd7344349a2a05f28726b5f8f62b2bdf46965"
+      },
+      "repository": "https://github.com/danthedeckie/simpleeval.git",
+      "buggy_commit": "6c6748d59219f402168d8467c792cf8e8945c137",
+      "fixed_commit": "a62bd7344349a2a05f28726b5f8f62b2bdf46965",
+      "target": {
+        "file": "simpleeval.py",
+        "symbol": "SimpleEval._eval",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test_simpleeval.py"
+        ],
+        "node_ids": [
+          "test_simpleeval.py::TestBasic::test_comparisons"
+        ]
+      },
+      "excluded_from_context": [
+        "test_simpleeval.py"
+      ],
+      "bug_note": "Fix for #16, multiple comparisons being short-cirtuited."
+    },
+    {
+      "id": "tomlkit-43668dde",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tomlkit",
+        "fix_commit_url": "https://github.com/python-poetry/tomlkit/commit/43668ddebc3f082bf385d328aceed18d26976897"
+      },
+      "repository": "https://github.com/python-poetry/tomlkit.git",
+      "buggy_commit": "d3c76f0bbe90af4b12a3b83bd8e59bc9061dfe85",
+      "fixed_commit": "43668ddebc3f082bf385d328aceed18d26976897",
+      "target": {
+        "file": "tomlkit/container.py",
+        "symbol": "Container.append",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "PyYAML==6.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_toml_document.py"
+        ],
+        "node_ids": [
+          "tests/test_toml_document.py::test_add_key_after_dotted_inline_table_without_ending_newline"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_toml_document.py"
+      ],
+      "bug_note": "fix: keep newline after dotted inline table (#533)"
+    },
+    {
+      "id": "tomlkit-67d3e865",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tomlkit",
+        "fix_commit_url": "https://github.com/python-poetry/tomlkit/commit/67d3e86502706df2a9ed67114ab67e25bcdcbbb7"
+      },
+      "repository": "https://github.com/python-poetry/tomlkit.git",
+      "buggy_commit": "e23a25438c6cc9b8cc28b6dcf76dc52f9c7a33e3",
+      "fixed_commit": "67d3e86502706df2a9ed67114ab67e25bcdcbbb7",
+      "target": {
+        "file": "tomlkit/container.py",
+        "symbol": "Container._replace_at",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "PyYAML==6.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_toml_document.py"
+        ],
+        "node_ids": [
+          "tests/test_toml_document.py::test_replace_dotted_key_with_aot_keeps_following_sibling"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_toml_document.py"
+      ],
+      "bug_note": "Fix array of tables replacing a dotted key swallowing the next sibling (#542) (#549)"
+    }
+  ]
+}

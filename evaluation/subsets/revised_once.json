@@ -1,0 +1,3136 @@
+{
+  "schema_version": 1,
+  "description": "Cases (excluding clear_wins) where TestSprig revised in at least one pilot or evaluation run; a superset of needs_revision. See evaluation/README.md.",
+  "cases": [
+    {
+      "id": "astroid-55e05948",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "astroid",
+        "fix_commit_url": "https://github.com/pylint-dev/astroid/commit/55e059486586f327fb837a2ad5ad9b2a36a6ef75"
+      },
+      "repository": "https://github.com/pylint-dev/astroid.git",
+      "buggy_commit": "5748d84d38e7a44ae1f6971ef83c7eea6aeb9bd7",
+      "fixed_commit": "55e059486586f327fb837a2ad5ad9b2a36a6ef75",
+      "target": {
+        "file": "astroid/protocols.py",
+        "symbol": "starred_assigned_stmts",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "typing_extensions==4.11.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_protocols.py"
+        ],
+        "node_ids": [
+          "tests/test_protocols.py::ProtocolTests::test_assigned_stmts_starred_for_opaque_inner_element",
+          "tests/test_protocols.py::ProtocolTests::test_inference_starred_for_opaque_inner_element"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_protocols.py"
+      ],
+      "bug_note": "Fix crash inferring a nested starred target over an opaque element (#3379)"
+    },
+    {
+      "id": "astroid-72b26ab0",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "astroid",
+        "fix_commit_url": "https://github.com/pylint-dev/astroid/commit/72b26ab0b0ebba4388622b5479816f372a0a3b4e"
+      },
+      "repository": "https://github.com/pylint-dev/astroid.git",
+      "buggy_commit": "3621e69fe87490690cbae48716df99758cb17478",
+      "fixed_commit": "72b26ab0b0ebba4388622b5479816f372a0a3b4e",
+      "target": {
+        "file": "astroid/nodes/scoped_nodes/scoped_nodes.py",
+        "symbol": "FunctionDef.infer_call_result",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "typing_extensions==4.11.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_inference.py"
+        ],
+        "node_ids": [
+          "tests/test_inference.py::InferenceTest::test_infer_call_result_with_metaclass_function_caller"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_inference.py"
+      ],
+      "bug_note": "Fix crash inferring a with_metaclass call from a function caller (#3338)"
+    },
+    {
+      "id": "attrs-9b5e988c",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "attrs",
+        "fix_commit_url": "https://github.com/python-attrs/attrs/commit/9b5e988ccc36d906b5c1ef6681ba7242f758fe2f"
+      },
+      "repository": "https://github.com/python-attrs/attrs.git",
+      "buggy_commit": "ac541fbe556eb8c085a9cea26616f0ebad6ef632",
+      "fixed_commit": "9b5e988ccc36d906b5c1ef6681ba7242f758fe2f",
+      "target": {
+        "file": "src/attr/_make.py",
+        "symbol": "_ClassBuilder._patch_original_class",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "hypothesis==6.100.0",
+          "zope.interface==6.4",
+          "cloudpickle==3.0.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_make.py"
+        ],
+        "node_ids": [
+          "tests/test_make.py::TestClassBuilder::test_cache_hash_with_frozen_serializes"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_make.py"
+      ],
+      "bug_note": "Fixed frozen and cache_hash incompatibility (#612)"
+    },
+    {
+      "id": "autopep8-171aa6ef",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "autopep8",
+        "fix_commit_url": "https://github.com/hhatto/autopep8/commit/171aa6ef4ead4c151dfdc743eceec3ff749a8df1"
+      },
+      "repository": "https://github.com/hhatto/autopep8.git",
+      "buggy_commit": "40bcf6f126f11f6957f7b2c31d880245843b2242",
+      "fixed_commit": "171aa6ef4ead4c151dfdc743eceec3ff749a8df1",
+      "target": {
+        "file": "autopep8.py",
+        "symbol": "FixPEP8.fix_w504",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pycodestyle==2.11.1",
+          "tomli==2.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_autopep8.py"
+        ],
+        "node_ids": [
+          "test/test_autopep8.py::SystemTests::test_w504_comment_on_first_line",
+          "test/test_autopep8.py::SystemTests::test_w504_comment_on_second_line",
+          "test/test_autopep8.py::SystemTests::test_w504_comment_on_each_lines"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_autopep8.py"
+      ],
+      "bug_note": "Fix issue with W504 that causes a syntax error if there are comment"
+    },
+    {
+      "id": "autopep8-3a89645a",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "autopep8",
+        "fix_commit_url": "https://github.com/hhatto/autopep8/commit/3a89645ae44375d080110f2ebac0c77501a8af1e"
+      },
+      "repository": "https://github.com/hhatto/autopep8.git",
+      "buggy_commit": "ef15dd5ff98316d460795b54cafaff079f05458a",
+      "fixed_commit": "3a89645ae44375d080110f2ebac0c77501a8af1e",
+      "target": {
+        "file": "autopep8.py",
+        "symbol": "get_module_imports_on_top_of_file",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pycodestyle==2.11.1",
+          "tomli==2.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_autopep8.py"
+        ],
+        "node_ids": [
+          "test/test_autopep8.py::SystemTests::test_e402_import_some_modules",
+          "test/test_autopep8.py::SystemTests::test_e402_with_dunder",
+          "test/test_autopep8.py::SystemTests::test_e402_with_dunder_lines"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_autopep8.py"
+      ],
+      "bug_note": "fix E402 with __all__ (for #529)"
+    },
+    {
+      "id": "autopep8-677d6fb1",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "autopep8",
+        "fix_commit_url": "https://github.com/hhatto/autopep8/commit/677d6fb1fba82d29677cd1c86952906ae41b3ca3"
+      },
+      "repository": "https://github.com/hhatto/autopep8.git",
+      "buggy_commit": "736fe7c0de76d8465fe78464c5b69783b39024d1",
+      "fixed_commit": "677d6fb1fba82d29677cd1c86952906ae41b3ca3",
+      "target": {
+        "file": "autopep8.py",
+        "symbol": "FixPEP8.fix_w503",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pycodestyle==2.11.1",
+          "tomli==2.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_autopep8.py"
+        ],
+        "node_ids": [
+          "test/test_autopep8.py::SystemTests::test_w503_with_comment_double",
+          "test/test_autopep8.py::SystemTests::test_w503_with_comment_with_only_comment_block_charactor"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_autopep8.py"
+      ],
+      "bug_note": "fix w503 sepecial case (for #503)"
+    },
+    {
+      "id": "autopep8-7984fe70",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "autopep8",
+        "fix_commit_url": "https://github.com/hhatto/autopep8/commit/7984fe708c7916b2f58fb6f1867025b21918b65b"
+      },
+      "repository": "https://github.com/hhatto/autopep8.git",
+      "buggy_commit": "fded37be13c10389296ae174c603a77bacee22ee",
+      "fixed_commit": "7984fe708c7916b2f58fb6f1867025b21918b65b",
+      "target": {
+        "file": "autopep8.py",
+        "symbol": "parse_args",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pycodestyle==2.11.1",
+          "tomli==2.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_autopep8.py"
+        ],
+        "node_ids": [
+          "test/test_autopep8.py::SystemTests::test_w503_with_ignore_w504",
+          "test/test_autopep8.py::SystemTests::test_w504_with_ignore_w503",
+          "test/test_autopep8.py::SystemTests::test_w503_w504_none_ignored",
+          "test/test_autopep8.py::SystemTests::test_w503_w504_both_ignored"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_autopep8.py"
+      ],
+      "bug_note": "Fix a bug causing both W503 and W504 to be ignored"
+    },
+    {
+      "id": "boltons-ead236e2",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "boltons",
+        "fix_commit_url": "https://github.com/mahmoud/boltons/commit/ead236e278ca0466bf468de746b5960fb12d7e5b"
+      },
+      "repository": "https://github.com/mahmoud/boltons.git",
+      "buggy_commit": "57cb026b7f47cd2765a0d5acdc83849ed5f1f6a3",
+      "fixed_commit": "ead236e278ca0466bf468de746b5960fb12d7e5b",
+      "target": {
+        "file": "boltons/iterutils.py",
+        "symbol": "backoff_iter",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_iterutils.py"
+        ],
+        "node_ids": [
+          "tests/test_iterutils.py::test_backoff_constant_factor"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_iterutils.py"
+      ],
+      "bug_note": "fix: backoff_iter with factor=1.0 and no count raised ZeroDivisionError"
+    },
+    {
+      "id": "click-ac6a2acf",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "click",
+        "fix_commit_url": "https://github.com/pallets/click/commit/ac6a2acfdb4550c35ce69ce54db502ba96c96324"
+      },
+      "repository": "https://github.com/pallets/click.git",
+      "buggy_commit": "884af5c20fdc95c9c7352df35c37273391464fb9",
+      "fixed_commit": "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+      "target": {
+        "file": "src/click/shell_completion.py",
+        "symbol": "_resolve_context",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_shell_completion.py"
+        ],
+        "node_ids": [
+          "tests/test_shell_completion.py::test_nested_group"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_shell_completion.py"
+      ],
+      "bug_note": "Fix shell completion for nested groups"
+    },
+    {
+      "id": "croniter-09555e33",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/09555e33e1efe95bdc1960e7aeaac860b63d6d1c"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "7e0174640dd7c000656cf9fb7e0daca950863600",
+      "fixed_commit": "09555e33e1efe95bdc1960e7aeaac860b63d6d1c",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter._get_next",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_std_dst3"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "Changed lag_hours comparison to absolute to manage dst boundary when getting previous"
+    },
+    {
+      "id": "croniter-1d79fc65",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/1d79fc6555fb9208e290e0af10194eec638ae01c"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "ed19f94c472ef665598693a554e6a5555be41f7b",
+      "fixed_commit": "1d79fc6555fb9208e290e0af10194eec638ae01c",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter._expand",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter_speed.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter_speed.py::CroniterSpeedTest::test_large_comma_list_expands_quickly"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter_speed.py"
+      ],
+      "bug_note": "fix quadratic expansion of comma-separated range lists (#231)"
+    },
+    {
+      "id": "croniter-269121b8",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/269121b8c08e054afaba056062c60b5c73acd133"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "f1f3b2e144ee4dedd68585e5d22af6b776de6127",
+      "fixed_commit": "269121b8c08e054afaba056062c60b5c73acd133",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter._get_low_from_current_date_number",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_second",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_year",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_second_and_year_no_longer_raise",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_seconds_and_years_invariants",
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_expand_from_start_time_seconds_phase_matches_minutes"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "Fix expand_from_start_time raising ValueError in the seconds and years fields (#254)"
+    },
+    {
+      "id": "croniter-490413b9",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/490413b9fe944d53388a7e5dcd3329b0aa8345f2"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "d019889948a7dfcff4af662c1fad77de67102899",
+      "fixed_commit": "490413b9fe944d53388a7e5dcd3329b0aa8345f2",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter.match_range",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_match_handle_bad_cron"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "ensure match return false when not time available (#81)"
+    },
+    {
+      "id": "croniter-66c0dece",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/66c0deceee632b7fbbde78037391aa8bf4ed9759"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "2e18e2e34dc8885342af0c272ac1eaaf46ff8356",
+      "fixed_commit": "66c0deceee632b7fbbde78037391aa8bf4ed9759",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter.__init__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_milliseconds"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "(fix#107): microsecond threshold"
+    },
+    {
+      "id": "croniter-7a4ab371",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/7a4ab3715c5bd3181c9ea6e6335cf56fd1ba80b7"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "a161c4e45cac4677c17512b7b98654702f898572",
+      "fixed_commit": "7a4ab3715c5bd3181c9ea6e6335cf56fd1ba80b7",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter.value_alias",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_dow7_sunday_in_second_and_year_forms"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "fix: accept day-of-week 7 (Sunday) in the seconds and year cron forms (#263)"
+    },
+    {
+      "id": "croniter-b0cdbeb4",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/b0cdbeb4be2f605e6734a69fece7c030438c332b"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "5ea41e0f2428fbdbac438d1469ef43e89ce69f78",
+      "fixed_commit": "b0cdbeb4be2f605e6734a69fece7c030438c332b",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "HashExpander.do",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter_hash.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter_hash.py::CroniterHashTest::test_hash_division",
+          "src/croniter/tests/test_croniter_hash.py::CroniterHashTest::test_hash_range_division",
+          "src/croniter/tests/test_croniter_hash.py::CroniterWordAliasTest::test_hash_word_midnight",
+          "src/croniter/tests/test_croniter_hash.py::CroniterHashExpanderExpandMinutesTest::test_expand_minutes",
+          "src/croniter/tests/test_croniter_hash.py::CroniterHashExpanderExpandMinutesTest::test_expand_minutes_range_2_minutes",
+          "src/croniter/tests/test_croniter_hash.py::CroniterHashExpanderExpandMinutesTest::test_expand_minutes_range_3_minutes"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter_hash.py"
+      ],
+      "bug_note": "Fix hashed expressions omitting some entries"
+    },
+    {
+      "id": "dateutil-393c770c",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "dateutil",
+        "fix_commit_url": "https://github.com/dateutil/dateutil/commit/393c770c418401bde68bf3d457f1545f5aa11e34"
+      },
+      "repository": "https://github.com/dateutil/dateutil.git",
+      "buggy_commit": "d7bf2e478ee5d7dd72a07b2c9c5558bc71dcd09a",
+      "fixed_commit": "393c770c418401bde68bf3d457f1545f5aa11e34",
+      "target": {
+        "file": "src/dateutil/tz/_tzfile.py",
+        "symbol": "tzfile.fromutc",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "six==1.16.0",
+          "freezegun==1.5.1",
+          "pytz==2024.1",
+          "hypothesis==6.100.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_tzfile.py"
+        ],
+        "node_ids": [
+          "tests/test_tzfile.py::test_weirdzone_utc"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_tzfile.py"
+      ],
+      "bug_note": "Fix fold in tzfile.fromutc for zones with one transition"
+    },
+    {
+      "id": "dateutil-de868a6a",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "dateutil",
+        "fix_commit_url": "https://github.com/dateutil/dateutil/commit/de868a6ab8a916afd43bac8ecb13d54fbd0b146d"
+      },
+      "repository": "https://github.com/dateutil/dateutil.git",
+      "buggy_commit": "60d05867990d3e76ac40c740dccb37765d42d895",
+      "fixed_commit": "de868a6ab8a916afd43bac8ecb13d54fbd0b146d",
+      "target": {
+        "file": "dateutil/tz/tz.py",
+        "symbol": "gettz",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "six==1.16.0",
+          "freezegun==1.5.1",
+          "pytz==2024.1",
+          "hypothesis==6.100.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "dateutil/test/test_tz.py"
+        ],
+        "node_ids": [
+          "dateutil/test/test_tz.py::test_tzlocal_local_time_trim_colon"
+        ]
+      },
+      "excluded_from_context": [
+        "dateutil/test/test_tz.py"
+      ],
+      "bug_note": "Fixes how the code handles the default timezone with the GNU C Lib"
+    },
+    {
+      "id": "furl-54906cfb",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "furl",
+        "fix_commit_url": "https://github.com/gruns/furl/commit/54906cfb14cbc5b781febfc01762d8ba4096c0ea"
+      },
+      "repository": "https://github.com/gruns/furl.git",
+      "buggy_commit": "bb00723be71a0b635f17aa7952debf22a5077006",
+      "fixed_commit": "54906cfb14cbc5b781febfc01762d8ba4096c0ea",
+      "target": {
+        "file": "furl/furl.py",
+        "symbol": "Path.add",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "orderedmultidict==1.0.1",
+          "six==1.16.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_furl.py"
+        ],
+        "node_ids": [
+          "tests/test_furl.py::TestPath::test_truediv",
+          "tests/test_furl.py::TestFurl::test_path_truediv"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_furl.py"
+      ],
+      "bug_note": "Fix joining of paths"
+    },
+    {
+      "id": "html2text-b053a5ab",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "html2text",
+        "fix_commit_url": "https://github.com/Alir3z4/html2text/commit/b053a5ab06f39bd1d55d7af23f321abdc15d5e99"
+      },
+      "repository": "https://github.com/Alir3z4/html2text.git",
+      "buggy_commit": "ff0db816d31eeb711cf0299e94cbd99526325bdd",
+      "fixed_commit": "b053a5ab06f39bd1d55d7af23f321abdc15d5e99",
+      "target": {
+        "file": "html2text/__init__.py",
+        "symbol": "HTML2Text.handle_tag",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_html2text.py"
+        ],
+        "node_ids": [
+          "test/test_html2text.py::test_strong_emptied"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_html2text.py"
+      ],
+      "bug_note": "Fixes #409: `IndexError` on empty strong mark on version. (#410)"
+    },
+    {
+      "id": "isort-c467a98e",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "isort",
+        "fix_commit_url": "https://github.com/PyCQA/isort/commit/c467a98e06b8f65a757263c063231582c413d8ab"
+      },
+      "repository": "https://github.com/PyCQA/isort.git",
+      "buggy_commit": "27760348bc10b4ede48c5600d8a1b5ab5862bf49",
+      "fixed_commit": "c467a98e06b8f65a757263c063231582c413d8ab",
+      "target": {
+        "file": "isort/main.py",
+        "symbol": "_build_arg_parser",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "hypothesis==6.100.0",
+          "colorama==0.4.6"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/unit/test_main.py"
+        ],
+        "node_ids": [
+          "tests/unit/test_main.py::test_parse_args",
+          "tests/unit/test_main.py::test_isort_with_stdin"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/unit/test_main.py"
+      ],
+      "bug_note": "Fixed #1781:  CLI flag shouldn't take any arguments."
+    },
+    {
+      "id": "isort-fb36ca3d",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "isort",
+        "fix_commit_url": "https://github.com/PyCQA/isort/commit/fb36ca3d3ccd59ff844f6b3bff05925666fcd621"
+      },
+      "repository": "https://github.com/PyCQA/isort.git",
+      "buggy_commit": "a4c9719423f3d9ebd525eb571184e0a36f5c7116",
+      "fixed_commit": "fb36ca3d3ccd59ff844f6b3bff05925666fcd621",
+      "target": {
+        "file": "isort/output.py",
+        "symbol": "sorted_imports",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "hypothesis==6.100.0",
+          "colorama==0.4.6"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/unit/test_ticketed_features.py"
+        ],
+        "node_ids": [
+          "tests/unit/test_ticketed_features.py::test_isort_can_combine_reverse_sort_with_force_sort_within_sections_issue_1726"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/unit/test_ticketed_features.py"
+      ],
+      "bug_note": "Fix issue #1726: isort ignores reverse_sort when force_sort_within_sections is true."
+    },
+    {
+      "id": "isort-fd870012",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "isort",
+        "fix_commit_url": "https://github.com/PyCQA/isort/commit/fd87001295467c87612a8cdbcaa4c3239f4989b6"
+      },
+      "repository": "https://github.com/PyCQA/isort.git",
+      "buggy_commit": "fafe61d452c1ef50ebeff3b3a7b813444d4e1bfe",
+      "fixed_commit": "fd87001295467c87612a8cdbcaa4c3239f4989b6",
+      "target": {
+        "file": "isort/api.py",
+        "symbol": "_sort_imports",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "hypothesis==6.100.0",
+          "colorama==0.4.6"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_regressions.py"
+        ],
+        "node_ids": [
+          "tests/test_regressions.py::test_blank_lined_removed_issue_1275"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_regressions.py"
+      ],
+      "bug_note": "Fix second part of #1275, when add_imports is used"
+    },
+    {
+      "id": "jsonpatch-3fad0a5b",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "python-json-patch",
+        "fix_commit_url": "https://github.com/stefankoegl/python-json-patch/commit/3fad0a5b9b44dac20834312632a1896727372bc7"
+      },
+      "repository": "https://github.com/stefankoegl/python-json-patch.git",
+      "buggy_commit": "b2051349297b602523ee8c010c96761dc4b8d7b5",
+      "fixed_commit": "3fad0a5b9b44dac20834312632a1896727372bc7",
+      "target": {
+        "file": "jsonpatch.py",
+        "symbol": "_reorder",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "jsonpointer==2.4"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "property_tests.py",
+          "tests.py"
+        ],
+        "node_ids": [
+          "tests.py::AtomicApplyTests::test_failed_operations_are_rolled_back"
+        ]
+      },
+      "excluded_from_context": [
+        "property_tests.py",
+        "tests.py"
+      ],
+      "bug_note": "Fix restoring the member order after adding before removing"
+    },
+    {
+      "id": "lark-adad165e",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "lark",
+        "fix_commit_url": "https://github.com/lark-parser/lark/commit/adad165e097db9598df82585769cab45d04ca646"
+      },
+      "repository": "https://github.com/lark-parser/lark.git",
+      "buggy_commit": "b07d6ffe093dec15472f7b0ee8cbe2425efe8cfd",
+      "fixed_commit": "adad165e097db9598df82585769cab45d04ca646",
+      "target": {
+        "file": "lark/load_grammar.py",
+        "symbol": "_make_rule_tuple",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_grammar.py"
+        ],
+        "node_ids": [
+          "tests/test_grammar.py::TestGrammar::test_inline_with_expand_single"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_grammar.py"
+      ],
+      "bug_note": "Fix for issue #1173"
+    },
+    {
+      "id": "lark-b89b003c",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "lark",
+        "fix_commit_url": "https://github.com/lark-parser/lark/commit/b89b003cdb8d2d1b0f0041429814ac9989781a40"
+      },
+      "repository": "https://github.com/lark-parser/lark.git",
+      "buggy_commit": "4e6f92b03bfef56fc83260f539d763f1dea3496e",
+      "fixed_commit": "b89b003cdb8d2d1b0f0041429814ac9989781a40",
+      "target": {
+        "file": "lark/visitors.py",
+        "symbol": "Transformer._apply_decorator",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_trees.py"
+        ],
+        "node_ids": [
+          "tests/test_trees.py::TestTrees::test_vargs_override"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_trees.py"
+      ],
+      "bug_note": "Fix v_args when used on classes with non-callable members"
+    },
+    {
+      "id": "marshmallow-252090c7",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "marshmallow",
+        "fix_commit_url": "https://github.com/marshmallow-code/marshmallow/commit/252090c7c707166cf4fcfcdc73eb4376b7bbc4b7"
+      },
+      "repository": "https://github.com/marshmallow-code/marshmallow.git",
+      "buggy_commit": "65374df0c31cdc45acc4435741779298201306a2",
+      "fixed_commit": "252090c7c707166cf4fcfcdc73eb4376b7bbc4b7",
+      "target": {
+        "file": "src/marshmallow/schema.py",
+        "symbol": "Schema._deserialize",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "simplejson==3.19.2",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_deserialization.py"
+        ],
+        "node_ids": [
+          "tests/test_deserialization.py::TestValidation::test_nested_partial_tuple_with_data_key"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_deserialization.py"
+      ],
+      "bug_note": "Fix nested partial to use attr_name instead of data_key for prefix (#2903)"
+    },
+    {
+      "id": "mistletoe-8220f356",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "mistletoe",
+        "fix_commit_url": "https://github.com/miyuchina/mistletoe/commit/8220f3568d566a033518fc3a2d71935112431be0"
+      },
+      "repository": "https://github.com/miyuchina/mistletoe.git",
+      "buggy_commit": "ae46bc821a1e4703ed011ce4686809cdbb21444f",
+      "fixed_commit": "8220f3568d566a033518fc3a2d71935112431be0",
+      "target": {
+        "file": "mistletoe/core_tokens.py",
+        "symbol": "find_core_tokens",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "parameterized==0.9.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test/test_span_token.py"
+        ],
+        "node_ids": [
+          "test/test_span_token.py::TestInlineCode::test_parse_in_bold",
+          "test/test_span_token.py::TestInlineCode::test_parse_in_emphasis",
+          "test/test_span_token.py::TestInlineCode::test_parse_in_strikethrough"
+        ]
+      },
+      "excluded_from_context": [
+        "test/test_span_token.py"
+      ],
+      "bug_note": "fix: support emphasized inline code (#70)"
+    },
+    {
+      "id": "mistune-18c21d7d",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "mistune",
+        "fix_commit_url": "https://github.com/lepture/mistune/commit/18c21d7dc0bf2d4b36792e425e4705d457c5402a"
+      },
+      "repository": "https://github.com/lepture/mistune.git",
+      "buggy_commit": "ae850f50cdf20ae0852bfe8daa44e1a87c31a6c3",
+      "fixed_commit": "18c21d7dc0bf2d4b36792e425e4705d457c5402a",
+      "target": {
+        "file": "src/mistune/directives/include.py",
+        "symbol": "Include.parse",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_security_include.py"
+        ],
+        "node_ids": [
+          "tests/test_security_include.py::TestIncludeSecurity::test_include_rejects_circular_references"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_security_include.py"
+      ],
+      "bug_note": "fix(directive): use correct file path for include directive"
+    },
+    {
+      "id": "mistune-ac53009e",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "mistune",
+        "fix_commit_url": "https://github.com/lepture/mistune/commit/ac53009ecee7c8bd463c6bc18da885bf20a0167b"
+      },
+      "repository": "https://github.com/lepture/mistune.git",
+      "buggy_commit": "34f5a77789a03d7a196f19ee029a3a7aea724da1",
+      "fixed_commit": "ac53009ecee7c8bd463c6bc18da885bf20a0167b",
+      "target": {
+        "file": "src/mistune/toc.py",
+        "symbol": "render_toc_ul",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_hooks.py"
+        ],
+        "node_ids": [
+          "tests/test_hooks.py::TestTocHook::test_render_empty_toc"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_hooks.py"
+      ],
+      "bug_note": "fix: fix render_toc_url method for rendering empty iterable, via #407"
+    },
+    {
+      "id": "mpmath-373bdd6d",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "mpmath",
+        "fix_commit_url": "https://github.com/mpmath/mpmath/commit/373bdd6da7fc321b9d6a6c981e14e394a0628e49"
+      },
+      "repository": "https://github.com/mpmath/mpmath.git",
+      "buggy_commit": "f051d33ea19e88252402462787ce66fbefeaeae4",
+      "fixed_commit": "373bdd6da7fc321b9d6a6c981e14e394a0628e49",
+      "target": {
+        "file": "mpmath/functions/expintegrals.py",
+        "symbol": "betainc",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "mpmath/tests/test_functions2.py"
+        ],
+        "node_ids": [
+          "mpmath/tests/test_functions2.py::test_issue_569"
+        ]
+      },
+      "excluded_from_context": [
+        "mpmath/tests/test_functions2.py"
+      ],
+      "bug_note": "Trivial fix in betainc() for x1==x2"
+    },
+    {
+      "id": "mpmath-90446b3d",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "mpmath",
+        "fix_commit_url": "https://github.com/mpmath/mpmath/commit/90446b3dd49edff3775031fec6029afe7b789a48"
+      },
+      "repository": "https://github.com/mpmath/mpmath.git",
+      "buggy_commit": "c3009d54493021ce03a8fdc21ea0f5e4b600a0a2",
+      "fixed_commit": "90446b3dd49edff3775031fec6029afe7b789a48",
+      "target": {
+        "file": "mpmath/libmp/libmpf.py",
+        "symbol": "mpf_mod",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "mpmath/tests/test_basic_ops.py"
+        ],
+        "node_ids": [
+          "mpmath/tests/test_basic_ops.py::test_mod"
+        ]
+      },
+      "excluded_from_context": [
+        "mpmath/tests/test_basic_ops.py"
+      ],
+      "bug_note": "Fix disagreement fp.mod vs mp.mod"
+    },
+    {
+      "id": "munch-ac457513",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "munch",
+        "fix_commit_url": "https://github.com/Infinidat/munch/commit/ac45751320a5f5db17d5b3372b21b9e4c5dd6c60"
+      },
+      "repository": "https://github.com/Infinidat/munch.git",
+      "buggy_commit": "28c1256e76c00f42aa9315015283f0bba8819c4c",
+      "fixed_commit": "ac45751320a5f5db17d5b3372b21b9e4c5dd6c60",
+      "target": {
+        "file": "munch/__init__.py",
+        "symbol": "munchify",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "six==1.16.0",
+          "PyYAML==6.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_munch.py"
+        ],
+        "node_ids": [
+          "tests/test_munch.py::test_munchify_tuple_list",
+          "tests/test_munch.py::test_munchify_tuple_list_more_elements"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_munch.py"
+      ],
+      "bug_note": "issue-91: Fix munchify for tuples of lists (#93)"
+    },
+    {
+      "id": "networkx-01054825",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "networkx",
+        "fix_commit_url": "https://github.com/networkx/networkx/commit/010548255cfef6ef00a8c5bc088d94ac4fac2429"
+      },
+      "repository": "https://github.com/networkx/networkx.git",
+      "buggy_commit": "e59d71890e745effb3724dc4b5620b23f92e0ee3",
+      "fixed_commit": "010548255cfef6ef00a8c5bc088d94ac4fac2429",
+      "target": {
+        "file": "networkx/algorithms/flow/capacityscaling.py",
+        "symbol": "capacity_scaling",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "networkx/algorithms/flow/tests/test_mincost.py"
+        ],
+        "node_ids": [
+          "networkx/algorithms/flow/tests/test_mincost.py::TestMinCostFlow::test_no_residual_edges_infeasible"
+        ]
+      },
+      "excluded_from_context": [
+        "networkx/algorithms/flow/tests/test_mincost.py"
+      ],
+      "bug_note": "BUG: capacity_scaling raises NetworkXUnfeasible on infeasible demands with no residual edges (#8934) (#8936)"
+    },
+    {
+      "id": "networkx-41440a90",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "networkx",
+        "fix_commit_url": "https://github.com/networkx/networkx/commit/41440a90c4bbaecc8651260026aacf05bb6fd0b1"
+      },
+      "repository": "https://github.com/networkx/networkx.git",
+      "buggy_commit": "1db832414e83680db85804d6cce2a8ff92ce4a55",
+      "fixed_commit": "41440a90c4bbaecc8651260026aacf05bb6fd0b1",
+      "target": {
+        "file": "networkx/algorithms/approximation/traveling_salesman.py",
+        "symbol": "asadpour_atsp",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "networkx/algorithms/approximation/tests/test_traveling_salesman.py"
+        ],
+        "node_ids": [
+          "networkx/algorithms/approximation/tests/test_traveling_salesman.py::test_asadpour_small_graphs"
+        ]
+      },
+      "excluded_from_context": [
+        "networkx/algorithms/approximation/tests/test_traveling_salesman.py"
+      ],
+      "bug_note": "BUG: fixed the `if` condition in `asadpour_atsp` (#7753)"
+    },
+    {
+      "id": "networkx-9c5ca54b",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "networkx",
+        "fix_commit_url": "https://github.com/networkx/networkx/commit/9c5ca54b7e5310a21568bb2e0104f8c87bf74ff7"
+      },
+      "repository": "https://github.com/networkx/networkx.git",
+      "buggy_commit": "5c3e8beef128f532b536d2d4a9f7e309ed53416b",
+      "fixed_commit": "9c5ca54b7e5310a21568bb2e0104f8c87bf74ff7",
+      "target": {
+        "file": "networkx/algorithms/approximation/traveling_salesman.py",
+        "symbol": "traveling_salesman_problem",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "networkx/algorithms/approximation/tests/test_traveling_salesman.py"
+        ],
+        "node_ids": [
+          "networkx/algorithms/approximation/tests/test_traveling_salesman.py::test_TSP_alternate_weight"
+        ]
+      },
+      "excluded_from_context": [
+        "networkx/algorithms/approximation/tests/test_traveling_salesman.py"
+      ],
+      "bug_note": "Fix TSP weight parameter issues (#7721)"
+    },
+    {
+      "id": "networkx-dde1c9e2",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "networkx",
+        "fix_commit_url": "https://github.com/networkx/networkx/commit/dde1c9e22bf3ea872c882b417418099435d14be8"
+      },
+      "repository": "https://github.com/networkx/networkx.git",
+      "buggy_commit": "d396995ad147741521baefb76554c253049e44dd",
+      "fixed_commit": "dde1c9e22bf3ea872c882b417418099435d14be8",
+      "target": {
+        "file": "networkx/algorithms/lowest_common_ancestors.py",
+        "symbol": "all_pairs_lowest_common_ancestor",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "networkx/algorithms/tests/test_lowest_common_ancestors.py"
+        ],
+        "node_ids": [
+          "networkx/algorithms/tests/test_lowest_common_ancestors.py::TestDAGLCA::test_all_pairs_lowest_common_ancestor10"
+        ]
+      },
+      "excluded_from_context": [
+        "networkx/algorithms/tests/test_lowest_common_ancestors.py"
+      ],
+      "bug_note": "Fix lowest_common_ancestors (issue #4942) (#5086)"
+    },
+    {
+      "id": "networkx-e48d5f27",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "networkx",
+        "fix_commit_url": "https://github.com/networkx/networkx/commit/e48d5f27e7026c5d104d3042dbd9b4d603c062bf"
+      },
+      "repository": "https://github.com/networkx/networkx.git",
+      "buggy_commit": "aa1f40a93a882db304e9a06c2a11d93b2532d80a",
+      "fixed_commit": "e48d5f27e7026c5d104d3042dbd9b4d603c062bf",
+      "target": {
+        "file": "networkx/algorithms/community/modularity_max.py",
+        "symbol": "greedy_modularity_communities",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "networkx/algorithms/community/tests/test_modularity_max.py"
+        ],
+        "node_ids": [
+          "networkx/algorithms/community/tests/test_modularity_max.py::test_greedy_modularity_communities_components",
+          "networkx/algorithms/community/tests/test_modularity_max.py::test_best_n"
+        ]
+      },
+      "excluded_from_context": [
+        "networkx/algorithms/community/tests/test_modularity_max.py"
+      ],
+      "bug_note": "fix greedy_modularity when multiple components exist. (#5550)"
+    },
+    {
+      "id": "num2words-78c45c62",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "num2words",
+        "fix_commit_url": "https://github.com/savoirfairelinux/num2words/commit/78c45c622a0c528aec94bb17e4fe05bc30bab5ca"
+      },
+      "repository": "https://github.com/savoirfairelinux/num2words.git",
+      "buggy_commit": "23a9fd4141d15c5c6f318a597c0c982067166365",
+      "fixed_commit": "78c45c622a0c528aec94bb17e4fe05bc30bab5ca",
+      "target": {
+        "file": "num2words/lang_HE.py",
+        "symbol": "int2word",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "docopt==0.6.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_he.py"
+        ],
+        "node_ids": [
+          "tests/test_he.py::Num2WordsHETest::test_11_to_19",
+          "tests/test_he.py::Num2WordsHETest::test_10000_to_99999"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_he.py"
+      ],
+      "bug_note": "fixed bug in gender of TENS"
+    },
+    {
+      "id": "packaging-349abfad",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "packaging",
+        "fix_commit_url": "https://github.com/pypa/packaging/commit/349abfad0688f42eb835ed8a10380d6cbf6940e7"
+      },
+      "repository": "https://github.com/pypa/packaging.git",
+      "buggy_commit": "e64c20eb7a854c72710d4c962bc8a95f343230e6",
+      "fixed_commit": "349abfad0688f42eb835ed8a10380d6cbf6940e7",
+      "target": {
+        "file": "src/packaging/dependency_groups.py",
+        "symbol": "DependencyGroupResolver._parse_group",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pretend==1.0.9"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_dependency_groups.py"
+        ],
+        "node_ids": [
+          "tests/test_dependency_groups.py::test_malformed_group_entries_are_not_cached_on_resolver_instance"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_dependency_groups.py"
+      ],
+      "bug_note": "fix: dependency group malformed parse caching (#1248)"
+    },
+    {
+      "id": "packaging-63af6968",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "packaging",
+        "fix_commit_url": "https://github.com/pypa/packaging/commit/63af696867fd7ffd209c168fd600364aa4f9e4c7"
+      },
+      "repository": "https://github.com/pypa/packaging.git",
+      "buggy_commit": "2df7bdd8dfef7b879390b9fc4016f02af2f118d4",
+      "fixed_commit": "63af696867fd7ffd209c168fd600364aa4f9e4c7",
+      "target": {
+        "file": "src/packaging/specifiers.py",
+        "symbol": "SpecifierSet.filter",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pretend==1.0.9"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_specifiers.py"
+        ],
+        "node_ids": [
+          "tests/test_specifiers.py::TestSpecifierSet::test_empty_specifierset_filter_with_key"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_specifiers.py"
+      ],
+      "bug_note": "fix: handle key parameter in SpecifierSet.filter for empty specifiers and prerelease is false (#1096)"
+    },
+    {
+      "id": "packaging-82ca37d9",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "packaging",
+        "fix_commit_url": "https://github.com/pypa/packaging/commit/82ca37d936dfcfa4d64f57d52d0a24ccfbf1be61"
+      },
+      "repository": "https://github.com/pypa/packaging.git",
+      "buggy_commit": "07265129295b4b95b9143b50e3ce4709f31a8c49",
+      "fixed_commit": "82ca37d936dfcfa4d64f57d52d0a24ccfbf1be61",
+      "target": {
+        "file": "src/packaging/tags.py",
+        "symbol": "sys_tags",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pretend==1.0.9"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_tags.py"
+        ],
+        "node_ids": [
+          "tests/test_tags.py::TestSysTags::test_warn_forwarded_to_generic_tags"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_tags.py"
+      ],
+      "bug_note": "fix(tags): forward warn to generic_tags() in sys_tags (#1264)"
+    },
+    {
+      "id": "packaging-e7ce051e",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "packaging",
+        "fix_commit_url": "https://github.com/pypa/packaging/commit/e7ce051e9191c461e0a536a84c4d66a87518de66"
+      },
+      "repository": "https://github.com/pypa/packaging.git",
+      "buggy_commit": "cb093310093edf691bc2dd263d623b660335c79a",
+      "fixed_commit": "e7ce051e9191c461e0a536a84c4d66a87518de66",
+      "target": {
+        "file": "packaging/_parser.py",
+        "symbol": "_parse_marker_op",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pretend==1.0.9"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_requirements.py"
+        ],
+        "node_ids": [
+          "tests/test_requirements.py::TestRequirementParsing::test_error_invalid_marker_notin_without_whitespace",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_when_no_word_boundary",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_invalid_marker_with_invalid_op"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_requirements.py"
+      ],
+      "bug_note": "Fix a typo in an error message"
+    },
+    {
+      "id": "parse-421c1991",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "parse",
+        "fix_commit_url": "https://github.com/r1chardj0n3s/parse/commit/421c19919fbca4c61ec20c2f8292d19d93eecbc8"
+      },
+      "repository": "https://github.com/r1chardj0n3s/parse.git",
+      "buggy_commit": "9a4a5558fe314effb47d17bc64ada56221ec9a66",
+      "fixed_commit": "421c19919fbca4c61ec20c2f8292d19d93eecbc8",
+      "target": {
+        "file": "parse.py",
+        "symbol": "Parser._handle_field",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test_parse.py"
+        ],
+        "node_ids": [
+          "test_parse.py::TestBugs::test_unused_centered_alignment_bug",
+          "test_parse.py::TestBugs::test_unused_left_alignment_bug"
+        ]
+      },
+      "excluded_from_context": [
+        "test_parse.py"
+      ],
+      "bug_note": "Fix handling of unused alignment (#132)"
+    },
+    {
+      "id": "pydash-e8bcb622",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pydash",
+        "fix_commit_url": "https://github.com/dgilland/pydash/commit/e8bcb6222999a6ad87afbe0bdeb5b4e7e7c59fd1"
+      },
+      "repository": "https://github.com/dgilland/pydash.git",
+      "buggy_commit": "f1fec38dc07880069b804006a58a4b4d4d4ba67a",
+      "fixed_commit": "e8bcb6222999a6ad87afbe0bdeb5b4e7e7c59fd1",
+      "target": {
+        "file": "src/pydash/objects.py",
+        "symbol": "update_with",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "typing_extensions==4.11.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_objects.py"
+        ],
+        "node_ids": [
+          "tests/test_objects.py::test_set_helpers_replace_primitive_path_intermediates",
+          "tests/test_objects.py::test_set_helpers_preserve_existing_path_containers",
+          "tests/test_objects.py::test_set_helpers_preserve_mutable_attribute_intermediates",
+          "tests/test_objects.py::test_set_preserves_tuple_path_intermediate_with_mutable_child",
+          "tests/test_objects.py::test_update_with_customizer_replaces_primitive_intermediate"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_objects.py"
+      ],
+      "bug_note": "Fix deep set through primitive intermediates (#377)"
+    },
+    {
+      "id": "pydocstyle-d85735ec",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pydocstyle",
+        "fix_commit_url": "https://github.com/PyCQA/pydocstyle/commit/d85735ec59243e97fe89d951020857f95bbe9b65"
+      },
+      "repository": "https://github.com/PyCQA/pydocstyle.git",
+      "buggy_commit": "5cbac26c90005505404904fe16197750221263a3",
+      "fixed_commit": "d85735ec59243e97fe89d951020857f95bbe9b65",
+      "target": {
+        "file": "src/pydocstyle/parser.py",
+        "symbol": "Parser.parse_definition",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "snowballstemmer==2.2.0",
+          "tomli==2.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/tests/parser_test.py",
+          "src/tests/test_cases/test.py",
+          "src/tests/test_definitions.py"
+        ],
+        "node_ids": [
+          "src/tests/test_definitions.py::test_complex_file"
+        ]
+      },
+      "excluded_from_context": [
+        "src/tests/parser_test.py",
+        "src/tests/test_cases/test.py",
+        "src/tests/test_definitions.py"
+      ],
+      "bug_note": "Adding tests for parsing one line functions/ Fixing parser bug. (#499)"
+    },
+    {
+      "id": "pyflakes-be880360",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pyflakes",
+        "fix_commit_url": "https://github.com/PyCQA/pyflakes/commit/be88036019005b769596ca82fb7b82dfdffdca0f"
+      },
+      "repository": "https://github.com/PyCQA/pyflakes.git",
+      "buggy_commit": "1911c203a13826d2eb03d582d60874b91e36f4fc",
+      "fixed_commit": "be88036019005b769596ca82fb7b82dfdffdca0f",
+      "target": {
+        "file": "pyflakes/checker.py",
+        "symbol": "Checker.LAMBDA",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "pyflakes/test/test_type_annotations.py"
+        ],
+        "node_ids": [
+          "pyflakes/test/test_type_annotations.py::TestTypeAnnotations::test_positional_only_argument_annotations"
+        ]
+      },
+      "excluded_from_context": [
+        "pyflakes/test/test_type_annotations.py"
+      ],
+      "bug_note": "Fix annotation of posonlyarg (#508)"
+    },
+    {
+      "id": "pygments-544e58c5",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pygments",
+        "fix_commit_url": "https://github.com/pygments/pygments/commit/544e58c5f356fdb7b58b504ae088442f6c81bdcb"
+      },
+      "repository": "https://github.com/pygments/pygments.git",
+      "buggy_commit": "67792d18dca43848658e5003b2c99f93e535f0dc",
+      "fixed_commit": "544e58c5f356fdb7b58b504ae088442f6c81bdcb",
+      "target": {
+        "file": "pygments/formatters/rtf.py",
+        "symbol": "RtfFormatter._rtf_header",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_rtf_formatter.py"
+        ],
+        "node_ids": [
+          "tests/test_rtf_formatter.py::test_linenos_python"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_rtf_formatter.py"
+      ],
+      "bug_note": "Apply fix for #1111, #2607"
+    },
+    {
+      "id": "pygments-f4343b7a",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pygments",
+        "fix_commit_url": "https://github.com/pygments/pygments/commit/f4343b7a71b759752f33aa3c7e31c8f20f9411b5"
+      },
+      "repository": "https://github.com/pygments/pygments.git",
+      "buggy_commit": "2fe2152377e317fd215776b6d7467bda3e8cda28",
+      "fixed_commit": "f4343b7a71b759752f33aa3c7e31c8f20f9411b5",
+      "target": {
+        "file": "pygments/lexers/templates.py",
+        "symbol": "MasonLexer.analyse_text",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_templates.py"
+        ],
+        "node_ids": [
+          "tests/test_templates.py::test_mason_unnamed_block"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_templates.py"
+      ],
+      "bug_note": "fix closing tag for unnamed blocks on MasonLexer (#1592)"
+    },
+    {
+      "id": "pyparsing-5823e72e",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pyparsing",
+        "fix_commit_url": "https://github.com/pyparsing/pyparsing/commit/5823e72eff89ee13e561bafeed143377ee98dba0"
+      },
+      "repository": "https://github.com/pyparsing/pyparsing.git",
+      "buggy_commit": "265bbd5060341908de24d86d6532a94b0721e582",
+      "fixed_commit": "5823e72eff89ee13e561bafeed143377ee98dba0",
+      "target": {
+        "file": "pyparsing/results.py",
+        "symbol": "ParseResults.__getattr__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_unit.py"
+        ],
+        "node_ids": [
+          "tests/test_unit.py::Test02_WithoutPackrat::testParseResultsReturningDunderAttribute"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_unit.py"
+      ],
+      "bug_note": "Fix ParseResults return of \"\" for dunder methods, which breaks some Python internals (Issue #208)"
+    },
+    {
+      "id": "python-dotenv-f215c027",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "python-dotenv",
+        "fix_commit_url": "https://github.com/theskumar/python-dotenv/commit/f215c0274dc4c310e5ca5feb4c6bddade25ece21"
+      },
+      "repository": "https://github.com/theskumar/python-dotenv.git",
+      "buggy_commit": "58f2d7c112235b347040bb5cb579d4ebc0a0ad91",
+      "fixed_commit": "f215c0274dc4c310e5ca5feb4c6bddade25ece21",
+      "target": {
+        "file": "src/dotenv/cli.py",
+        "symbol": "get",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "click==8.1.7",
+          "sh==2.0.6"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_cli.py"
+        ],
+        "node_ids": [
+          "tests/test_cli.py::test_get_empty_string_value",
+          "tests/test_cli.py::test_get_value_without_equals"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_cli.py"
+      ],
+      "bug_note": "fix: dotenv get exits 0 for empty string values (#700)"
+    },
+    {
+      "id": "python-pathspec-4edba254",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "python-pathspec",
+        "fix_commit_url": "https://github.com/cpburnz/python-pathspec/commit/4edba254893f29465ee8f2bdb747284c3262bd46"
+      },
+      "repository": "https://github.com/cpburnz/python-pathspec.git",
+      "buggy_commit": "7b125acf41702cb82679dcf56aaf6a14d34bd785",
+      "fixed_commit": "4edba254893f29465ee8f2bdb747284c3262bd46",
+      "target": {
+        "file": "pathspec/patterns/gitwildmatch.py",
+        "symbol": "GitWildMatchPattern.pattern_to_regex",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "pathspec/tests/test_gitwildmatch.py"
+        ],
+        "node_ids": [
+          "pathspec/tests/test_gitwildmatch.py::GitWildMatchTest::test_03_duplicate_leading_double_asterisk_edge_case",
+          "pathspec/tests/test_gitwildmatch.py::GitWildMatchTest::test_03_double_asterisk_trailing_slash_edge_case"
+        ]
+      },
+      "excluded_from_context": [
+        "pathspec/tests/test_gitwildmatch.py"
+      ],
+      "bug_note": "Add test cases for duplicate leading double-asterisk + hackish fix"
+    },
+    {
+      "id": "python-slugify-bc388221",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "python-slugify",
+        "fix_commit_url": "https://github.com/un33k/python-slugify/commit/bc388221e3b48a0d33fc64090acb3985ba955fdf"
+      },
+      "repository": "https://github.com/un33k/python-slugify.git",
+      "buggy_commit": "fee5aa338d3bd7a9e36c269e33b496a7848edc44",
+      "fixed_commit": "bc388221e3b48a0d33fc64090acb3985ba955fdf",
+      "target": {
+        "file": "slugify/slugify.py",
+        "symbol": "slugify",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "text-unidecode==1.3",
+          "Unidecode==1.3.8"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test.py"
+        ],
+        "node_ids": [
+          "test.py::TestSlugify::test_max_length_rejects_bool"
+        ]
+      },
+      "excluded_from_context": [
+        "test.py"
+      ],
+      "bug_note": "Reject bool max_length and non-str separator (#196)"
+    },
+    {
+      "id": "pyupgrade-2a88a9aa",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pyupgrade",
+        "fix_commit_url": "https://github.com/asottile/pyupgrade/commit/2a88a9aa9b1aba0af44447053cb5c3e4731e1e27"
+      },
+      "repository": "https://github.com/asottile/pyupgrade.git",
+      "buggy_commit": "5f1d0a993cca7c67a73d9fb740e939accac83b2f",
+      "fixed_commit": "2a88a9aa9b1aba0af44447053cb5c3e4731e1e27",
+      "target": {
+        "file": "pyupgrade.py",
+        "symbol": "_fix_new_style_classes",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "tokenize-rt==5.2.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/pyupgrade_test.py"
+        ],
+        "node_ids": [
+          "tests/pyupgrade_test.py::test_fix_new_style_classes_py3only"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/pyupgrade_test.py"
+      ],
+      "bug_note": "Fix new-style-class rewrite with metaclasses"
+    },
+    {
+      "id": "rich-06a7555c",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "rich",
+        "fix_commit_url": "https://github.com/Textualize/rich/commit/06a7555c367f10285bb86764ee3cb7e51856a694"
+      },
+      "repository": "https://github.com/Textualize/rich.git",
+      "buggy_commit": "c478588f3c228a4e86741a057c42b452d7bc6bce",
+      "fixed_commit": "06a7555c367f10285bb86764ee3cb7e51856a694",
+      "target": {
+        "file": "rich/markdown.py",
+        "symbol": "Markdown.__rich_console__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pygments==2.17.2",
+          "markdown-it-py==3.0.0",
+          "attrs==23.2.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_markdown.py"
+        ],
+        "node_ids": [
+          "tests/test_markdown.py::test_table_with_empty_cells"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_markdown.py"
+      ],
+      "bug_note": "fix superfluous space"
+    },
+    {
+      "id": "rich-30e5ed61",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "rich",
+        "fix_commit_url": "https://github.com/Textualize/rich/commit/30e5ed61a6064220fe2ff40f4713463488ee6d07"
+      },
+      "repository": "https://github.com/Textualize/rich.git",
+      "buggy_commit": "69e1618f1f3aae6589cd6210d9d318ab0cdf91da",
+      "fixed_commit": "30e5ed61a6064220fe2ff40f4713463488ee6d07",
+      "target": {
+        "file": "rich/panel.py",
+        "symbol": "Panel.__rich_console__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pygments==2.17.2",
+          "markdown-it-py==3.0.0",
+          "attrs==23.2.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_panel.py"
+        ],
+        "node_ids": [
+          "tests/test_panel.py::test_title_text_with_panel_background"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_panel.py"
+      ],
+      "bug_note": "fix(panel): fix title missing panel background"
+    },
+    {
+      "id": "rich-73ee8232",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "rich",
+        "fix_commit_url": "https://github.com/Textualize/rich/commit/73ee8232e7ea72a90130ccf67d8ffefd4122e9f4"
+      },
+      "repository": "https://github.com/Textualize/rich.git",
+      "buggy_commit": "36fe3f7ca9becca4777861d5e6e625f5a4a37545",
+      "fixed_commit": "73ee8232e7ea72a90130ccf67d8ffefd4122e9f4",
+      "target": {
+        "file": "rich/cells.py",
+        "symbol": "get_character_cell_size",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pygments==2.17.2",
+          "markdown-it-py==3.0.0",
+          "attrs==23.2.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_cells.py"
+        ],
+        "node_ids": [
+          "tests/test_cells.py::test_nerd_font"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_cells.py"
+      ],
+      "bug_note": "fix fonts"
+    },
+    {
+      "id": "simpleeval-a62bd734",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "simpleeval",
+        "fix_commit_url": "https://github.com/danthedeckie/simpleeval/commit/a62bd7344349a2a05f28726b5f8f62b2bdf46965"
+      },
+      "repository": "https://github.com/danthedeckie/simpleeval.git",
+      "buggy_commit": "6c6748d59219f402168d8467c792cf8e8945c137",
+      "fixed_commit": "a62bd7344349a2a05f28726b5f8f62b2bdf46965",
+      "target": {
+        "file": "simpleeval.py",
+        "symbol": "SimpleEval._eval",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "test_simpleeval.py"
+        ],
+        "node_ids": [
+          "test_simpleeval.py::TestBasic::test_comparisons"
+        ]
+      },
+      "excluded_from_context": [
+        "test_simpleeval.py"
+      ],
+      "bug_note": "Fix for #16, multiple comparisons being short-cirtuited."
+    },
+    {
+      "id": "sqlglot-10b233e1",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "sqlglot",
+        "fix_commit_url": "https://github.com/tobymao/sqlglot/commit/10b233e1e645c53feb6c3ad04acf210354e2a664"
+      },
+      "repository": "https://github.com/tobymao/sqlglot.git",
+      "buggy_commit": "183d4bc5709fd426fe0f54cb694e095db8b95fea",
+      "fixed_commit": "10b233e1e645c53feb6c3ad04acf210354e2a664",
+      "target": {
+        "file": "sqlglot/optimizer/scope.py",
+        "symbol": "_traverse_tables",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/dialects/test_clickhouse.py"
+        ],
+        "node_ids": [
+          "tests/dialects/test_clickhouse.py::TestClickhouse::test_traverse_scope"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/dialects/test_clickhouse.py"
+      ],
+      "bug_note": "Fix(clickhouse): traverse_scope with FINAL modifier (#4263)"
+    },
+    {
+      "id": "sqlglot-3555f6b8",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "sqlglot",
+        "fix_commit_url": "https://github.com/tobymao/sqlglot/commit/3555f6b80bc9d90e1c7abc2f7295908b0e19865f"
+      },
+      "repository": "https://github.com/tobymao/sqlglot.git",
+      "buggy_commit": "366bf732c66a3207cdb15b4a8e201f6daae5725f",
+      "fixed_commit": "3555f6b80bc9d90e1c7abc2f7295908b0e19865f",
+      "target": {
+        "file": "sqlglot/transforms.py",
+        "symbol": "eliminate_join_marks",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_transforms.py"
+        ],
+        "node_ids": [
+          "tests/test_transforms.py::TestTransforms::test_eliminate_join_marks"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_transforms.py"
+      ],
+      "bug_note": "Fix: preserve non-participating joins in eliminate_join_marks rule fixes #5039"
+    },
+    {
+      "id": "sqlglot-6110de6b",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "sqlglot",
+        "fix_commit_url": "https://github.com/tobymao/sqlglot/commit/6110de6b24a2ab37b031d46e319a22c0db6ed27d"
+      },
+      "repository": "https://github.com/tobymao/sqlglot.git",
+      "buggy_commit": "206e2f8926458162ceb124bba651b07e14d43bc0",
+      "fixed_commit": "6110de6b24a2ab37b031d46e319a22c0db6ed27d",
+      "target": {
+        "file": "sqlglot/lineage.py",
+        "symbol": "to_node",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_lineage.py"
+        ],
+        "node_ids": [
+          "tests/test_lineage.py::TestLineage::test_lineage_no_self_loops_with_multi_aliased_union_cte"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_lineage.py"
+      ],
+      "bug_note": "fix(lineage): avoid self-loops from cached non-owned upstream nodes"
+    },
+    {
+      "id": "sqlglot-8a95eca7",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "sqlglot",
+        "fix_commit_url": "https://github.com/tobymao/sqlglot/commit/8a95eca7b11aab86ed51a7e0996e237b670dfd9a"
+      },
+      "repository": "https://github.com/tobymao/sqlglot.git",
+      "buggy_commit": "8487a9f54977111821ec1bff116ef425839f17b8",
+      "fixed_commit": "8a95eca7b11aab86ed51a7e0996e237b670dfd9a",
+      "target": {
+        "file": "sqlglot/parser.py",
+        "symbol": "Parser._parse_select",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/dialects/test_duckdb.py"
+        ],
+        "node_ids": [
+          "tests/dialects/test_duckdb.py::TestDuckDB::test_from_first_with_parentheses"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/dialects/test_duckdb.py"
+      ],
+      "bug_note": "fix(duckdb): support parentheses with FROM-First syntax (#4569)"
+    },
+    {
+      "id": "sqlglot-8c3b9893",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "sqlglot",
+        "fix_commit_url": "https://github.com/tobymao/sqlglot/commit/8c3b9893f72f0913fa0a8a4188d55c8cc6692ad5"
+      },
+      "repository": "https://github.com/tobymao/sqlglot.git",
+      "buggy_commit": "4ef067cff468c08f69cb84b4bab15f4b991da9e2",
+      "fixed_commit": "8c3b9893f72f0913fa0a8a4188d55c8cc6692ad5",
+      "target": {
+        "file": "sqlglot/generators/mysql.py",
+        "symbol": "MySQLGenerator.show_sql",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/dialects/test_mysql.py"
+        ],
+        "node_ids": [
+          "tests/dialects/test_mysql.py::TestMySQL::test_show_create_qualified"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/dialects/test_mysql.py"
+      ],
+      "bug_note": "fix(mysql): SHOW CREATE TABLE generating a syntax error [CLAUDE] (#8408)"
+    },
+    {
+      "id": "sqlglot-c46f8da4",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "sqlglot",
+        "fix_commit_url": "https://github.com/tobymao/sqlglot/commit/c46f8da4cba66f868c5c2e0aaa19dee7f8e75dee"
+      },
+      "repository": "https://github.com/tobymao/sqlglot.git",
+      "buggy_commit": "0777978ff8904bff2db374350343205f9c79e22e",
+      "fixed_commit": "c46f8da4cba66f868c5c2e0aaa19dee7f8e75dee",
+      "target": {
+        "file": "sqlglot/lineage.py",
+        "symbol": "lineage",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_lineage.py"
+        ],
+        "node_ids": [
+          "tests/test_lineage.py::TestLineage::test_unnest"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_lineage.py"
+      ],
+      "bug_note": "fix: lineage closes #2742"
+    },
+    {
+      "id": "sqlglot-e550d008",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "sqlglot",
+        "fix_commit_url": "https://github.com/tobymao/sqlglot/commit/e550d008cc6ffa72b046d6406911b256c4a75f8b"
+      },
+      "repository": "https://github.com/tobymao/sqlglot.git",
+      "buggy_commit": "17432c61175194ee0f56f0703393e8c5fdc9e81f",
+      "fixed_commit": "e550d008cc6ffa72b046d6406911b256c4a75f8b",
+      "target": {
+        "file": "sqlglot/parser.py",
+        "symbol": "Parser._parse_table",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/dialects/test_duckdb.py"
+        ],
+        "node_ids": [
+          "tests/dialects/test_duckdb.py::TestDuckDB::test_duckdb"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/dialects/test_duckdb.py"
+      ],
+      "bug_note": "fix(parser): FROM with JOIN subqueries (#7597)"
+    },
+    {
+      "id": "texttable-47e0ad62",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "texttable",
+        "fix_commit_url": "https://github.com/foutaise/texttable/commit/47e0ad62f756aea2cd67a0e8988f3e6a1f658991"
+      },
+      "repository": "https://github.com/foutaise/texttable.git",
+      "buggy_commit": "54d7362a7d977a52a8c21222d43c7d5518666a32",
+      "fixed_commit": "47e0ad62f756aea2cd67a0e8988f3e6a1f658991",
+      "target": {
+        "file": "texttable.py",
+        "symbol": "len",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests.py"
+        ],
+        "node_ids": [
+          "tests.py::test_exceeding_max_width2",
+          "tests.py::test_combining_char2"
+        ]
+      },
+      "excluded_from_context": [
+        "tests.py"
+      ],
+      "bug_note": "fix bug in wide chars handling"
+    },
+    {
+      "id": "tinydb-6a84ca9c",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tinydb",
+        "fix_commit_url": "https://github.com/msiemens/tinydb/commit/6a84ca9c470c9c931042857ccdd04b71117b3444"
+      },
+      "repository": "https://github.com/msiemens/tinydb.git",
+      "buggy_commit": "739fe9b78463202ce15a98c528ae8547c866db78",
+      "fixed_commit": "6a84ca9c470c9c931042857ccdd04b71117b3444",
+      "target": {
+        "file": "tinydb/table.py",
+        "symbol": "Table._get_next_id",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_tinydb.py"
+        ],
+        "node_ids": [
+          "tests/test_tinydb.py::test_insert_on_existing_db"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_tinydb.py"
+      ],
+      "bug_note": "fix(table): correctly calculate next document ID on existing table"
+    },
+    {
+      "id": "toml-1f14df1f",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "toml",
+        "fix_commit_url": "https://github.com/uiri/toml/commit/1f14df1fa3ad759190c4b85dfa36ff6086a9d340"
+      },
+      "repository": "https://github.com/uiri/toml.git",
+      "buggy_commit": "f83c9cdc8f420cb784ea6af8ad524c7bf86d4f18",
+      "fixed_commit": "1f14df1fa3ad759190c4b85dfa36ff6086a9d340",
+      "target": {
+        "file": "toml/decoder.py",
+        "symbol": "TomlDecoder.load_line",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_api.py"
+        ],
+        "node_ids": [
+          "tests/test_api.py::test_bug_black637"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_api.py"
+      ],
+      "bug_note": "Fix loading values when a line has \" }\" after a boolean"
+    },
+    {
+      "id": "tomlkit-43668dde",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tomlkit",
+        "fix_commit_url": "https://github.com/python-poetry/tomlkit/commit/43668ddebc3f082bf385d328aceed18d26976897"
+      },
+      "repository": "https://github.com/python-poetry/tomlkit.git",
+      "buggy_commit": "d3c76f0bbe90af4b12a3b83bd8e59bc9061dfe85",
+      "fixed_commit": "43668ddebc3f082bf385d328aceed18d26976897",
+      "target": {
+        "file": "tomlkit/container.py",
+        "symbol": "Container.append",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "PyYAML==6.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_toml_document.py"
+        ],
+        "node_ids": [
+          "tests/test_toml_document.py::test_add_key_after_dotted_inline_table_without_ending_newline"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_toml_document.py"
+      ],
+      "bug_note": "fix: keep newline after dotted inline table (#533)"
+    },
+    {
+      "id": "tomlkit-67d3e865",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tomlkit",
+        "fix_commit_url": "https://github.com/python-poetry/tomlkit/commit/67d3e86502706df2a9ed67114ab67e25bcdcbbb7"
+      },
+      "repository": "https://github.com/python-poetry/tomlkit.git",
+      "buggy_commit": "e23a25438c6cc9b8cc28b6dcf76dc52f9c7a33e3",
+      "fixed_commit": "67d3e86502706df2a9ed67114ab67e25bcdcbbb7",
+      "target": {
+        "file": "tomlkit/container.py",
+        "symbol": "Container._replace_at",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "PyYAML==6.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_toml_document.py"
+        ],
+        "node_ids": [
+          "tests/test_toml_document.py::test_replace_dotted_key_with_aot_keeps_following_sibling"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_toml_document.py"
+      ],
+      "bug_note": "Fix array of tables replacing a dotted key swallowing the next sibling (#542) (#549)"
+    },
+    {
+      "id": "tomlkit-8c30fc17",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tomlkit",
+        "fix_commit_url": "https://github.com/python-poetry/tomlkit/commit/8c30fc17d91aee7469c0287e509300e78aa15227"
+      },
+      "repository": "https://github.com/python-poetry/tomlkit.git",
+      "buggy_commit": "88aa4b1c1128587b8c8ee92d0db11db7bfbdc0ed",
+      "fixed_commit": "8c30fc17d91aee7469c0287e509300e78aa15227",
+      "target": {
+        "file": "tomlkit/items.py",
+        "symbol": "Array.__delitem__",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "PyYAML==6.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_items.py"
+        ],
+        "node_ids": [
+          "tests/test_items.py::test_array_slice_deletion_keeps_render_in_sync"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_items.py"
+      ],
+      "bug_note": "Fix Array.__delitem__ corrupting rendered output on slice deletion (#599)"
+    },
+    {
+      "id": "tomlkit-f8ce14b3",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tomlkit",
+        "fix_commit_url": "https://github.com/python-poetry/tomlkit/commit/f8ce14b39c3bfe57f20f75fbc29cb9e5586811e7"
+      },
+      "repository": "https://github.com/python-poetry/tomlkit.git",
+      "buggy_commit": "ce58a1dbf8692c631bd64826e60f09c45fa7fb25",
+      "fixed_commit": "f8ce14b39c3bfe57f20f75fbc29cb9e5586811e7",
+      "target": {
+        "file": "tomlkit/items.py",
+        "symbol": "Array.insert",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "PyYAML==6.0.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_items.py"
+        ],
+        "node_ids": [
+          "tests/test_items.py::test_appending_to_comma_first_array_does_not_double_separator",
+          "tests/test_items.py::test_inserting_into_comma_first_array_does_not_double_separator"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_items.py"
+      ],
+      "bug_note": "Fix doubled comma when inserting into a comma-first array (#499)"
+    },
+    {
+      "id": "typeguard-0a398303",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "typeguard",
+        "fix_commit_url": "https://github.com/agronholm/typeguard/commit/0a3983039b6f8e0228ba39cb3c682c565ade19d8"
+      },
+      "repository": "https://github.com/agronholm/typeguard.git",
+      "buggy_commit": "eb1e869e2c650db3d1f60a052f1426b52d3fb3cf",
+      "fixed_commit": "0a3983039b6f8e0228ba39cb3c682c565ade19d8",
+      "target": {
+        "file": "src/typeguard/_transformer.py",
+        "symbol": "TypeguardTransformer.visit_FunctionDef",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "typing_extensions==4.11.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_transformer.py"
+        ],
+        "node_ids": [
+          "tests/test_transformer.py::test_method_posonlyargs",
+          "tests/test_transformer.py::test_classmethod_posonlyargs"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_transformer.py"
+      ],
+      "bug_note": "Fixed `Self` checks when a method has positional-only arguments"
+    },
+    {
+      "id": "typeguard-f282802f",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "typeguard",
+        "fix_commit_url": "https://github.com/agronholm/typeguard/commit/f282802f7f1e3b8530df3104a15ae67838ad567e"
+      },
+      "repository": "https://github.com/agronholm/typeguard.git",
+      "buggy_commit": "91b0cbd6b969689353f3345879ec28e64619ad72",
+      "fixed_commit": "f282802f7f1e3b8530df3104a15ae67838ad567e",
+      "target": {
+        "file": "src/typeguard/_transformer.py",
+        "symbol": "TypeguardTransformer.visit_Assign",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "typing_extensions==4.11.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/dummymodule.py",
+          "tests/test_instrumentation.py"
+        ],
+        "node_ids": [
+          "tests/test_instrumentation.py::test_attribute_assign_unpacking"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/dummymodule.py",
+        "tests/test_instrumentation.py"
+      ],
+      "bug_note": "Fixed TypeCheckError in unpacking assignment involving properties"
+    },
+    {
+      "id": "validators-d9ec2ff6",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "validators",
+        "fix_commit_url": "https://github.com/python-validators/validators/commit/d9ec2ff634c345badaa577f8db9a52d6ce61efff"
+      },
+      "repository": "https://github.com/python-validators/validators.git",
+      "buggy_commit": "74dc029f0c89a0b5bbbcac77d96de4f8c1e91704",
+      "fixed_commit": "d9ec2ff634c345badaa577f8db9a52d6ce61efff",
+      "target": {
+        "file": "src/validators/iban.py",
+        "symbol": "iban",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_iban.py"
+        ],
+        "node_ids": [
+          "tests/test_iban.py::test_rejects_non_ascii_case_equivalents"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_iban.py"
+      ],
+      "bug_note": "Reject non-ASCII case equivalents in IBANs"
+    },
+    {
+      "id": "xmltodict-2630ca67",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "xmltodict",
+        "fix_commit_url": "https://github.com/martinblech/xmltodict/commit/2630ca674d6ad8e7361d0868af15e39f5119d501"
+      },
+      "repository": "https://github.com/martinblech/xmltodict.git",
+      "buggy_commit": "7e3eb439293d2cad3506e297d26ff765712f8bac",
+      "fixed_commit": "2630ca674d6ad8e7361d0868af15e39f5119d501",
+      "target": {
+        "file": "xmltodict.py",
+        "symbol": "_DictSAXHandler.comments",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_xmltodict.py"
+        ],
+        "node_ids": [
+          "tests/test_xmltodict.py::test_streaming_postprocesses_discarded_comments"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_xmltodict.py"
+      ],
+      "bug_note": "fix(streaming): keep postprocessor calls for discarded comments"
+    },
+    {
+      "id": "xmltodict-6e29fba2",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "xmltodict",
+        "fix_commit_url": "https://github.com/martinblech/xmltodict/commit/6e29fba282e68631034dd2722a413b4e35276584"
+      },
+      "repository": "https://github.com/martinblech/xmltodict.git",
+      "buggy_commit": "404175512ced7ee915264485f757713df4f2c797",
+      "fixed_commit": "6e29fba282e68631034dd2722a413b4e35276584",
+      "target": {
+        "file": "xmltodict.py",
+        "symbol": "_DictSAXHandler.endElement",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_xmltodict.py"
+        ],
+        "node_ids": [
+          "tests/test_xmltodict.py::test_streaming_text_with_attrs",
+          "tests/test_xmltodict.py::test_streaming_text_postprocessor",
+          "tests/test_xmltodict.py::test_streaming_text_with_children",
+          "tests/test_xmltodict.py::test_streaming_text_whitespace",
+          "tests/test_xmltodict.py::test_streaming_force_cdata_and_cdata_key",
+          "tests/test_xmltodict.py::test_streaming_matches_nonstreaming"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_xmltodict.py"
+      ],
+      "bug_note": "fix(streaming): preserve #text on streamed items (#421)"
+    }
+  ]
+}
