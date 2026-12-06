@@ -28,6 +28,7 @@ class RevisionTrigger(str, Enum):
     EXECUTION_ERROR = "execution_error"
     TIMEOUT = "timeout"
     COVERAGE_GAP = "coverage_gap"
+    TEST_FAILED = "test_failed"
 
 
 class StopReason(str, Enum):
@@ -246,6 +247,8 @@ class AttemptResult:
             return RevisionTrigger.EXECUTION_ERROR
         if status is TestStatus.TIMEOUT:
             return RevisionTrigger.TIMEOUT
+        if status is TestStatus.FAILED:
+            return RevisionTrigger.TEST_FAILED
         return None
 
 
@@ -276,9 +279,9 @@ class RunResult:
         for attempt, revision in zip(self.attempts, self.attempts[1:]):
             trigger = attempt.next_revision_trigger
             if trigger is None:
-                raise ValueError("only execution_error and timeout or passing attempts with coverage gaps may be revised")
+                raise ValueError("only failed, execution_error, timeout, or passing attempts with coverage gaps may be revised")
             # Older callers may omit the trigger for execution-error and timeout revisions.
-            if revision.revision_trigger is None and trigger is not RevisionTrigger.COVERAGE_GAP:
+            if revision.revision_trigger is None and trigger in (RevisionTrigger.EXECUTION_ERROR, RevisionTrigger.TIMEOUT):
                 continue
             if revision.revision_trigger is not trigger:
                 raise ValueError("revision_trigger does not match the preceding attempt")

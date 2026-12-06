@@ -80,6 +80,16 @@ def build_revision_prompt(*, target: TargetSource, previous: AttemptResult) -> s
             "Each added test must assert a specific expected result, exception, or side effect. "
             "Keep the existing tests and their assertions.\n"
         )
+    elif execution is not None and execution.status is TestStatus.FAILED:
+        request = (
+            "Your previous pytest module ran but reported test failures. Analyze the failure output. "
+            "Distinguish incorrect test assumptions, API misuse, fixture problems and potential defects in the target. "
+            "Correct a failing test only when the intended behavior or API contract provides independent evidence "
+            "that the test is invalid. Preserve tests and assertions that may reveal a real target defect. "
+            "If the cause is uncertain, keep the failing test unchanged. "
+            "Never change an expected value solely to match the observed output. "
+            "Keep unrelated tests unchanged and do not skip or xfail failing tests to hide failures.\n"
+        )
     else:
         request = (
             "Your previous pytest module for the Python target below could not run successfully. "
@@ -144,6 +154,9 @@ def _describe(target: TargetSource) -> str:
 
 def _hint(execution: ExecutionResult) -> str:
     """Explain the statuses the agent revises (contract section 4)."""
+    if execution.status is TestStatus.FAILED:
+        return ("pytest reported failed tests; the cause may be an invalid test or a real target defect. "
+                "Use the failure output and independent evidence of intended behavior to distinguish them.")
     if execution.status is TestStatus.TIMEOUT:
         return "the tests exceeded the time limit; remove infinite loops, sleeps, waits for input and very large inputs."
     if execution.status is TestStatus.EXECUTION_ERROR and execution.exit_code == 5:

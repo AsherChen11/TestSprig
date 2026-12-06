@@ -178,7 +178,10 @@ def exercise(
 def test_terminal_execution_outcomes_stop_after_saving(
     tmp_path: Path, status: TestStatus, coverage: CoverageResult, reason: StopReason,
 ) -> None:
-    result, events, run_dir = exercise(tmp_path, (status,), coverages=(coverage,))
+    result, events, run_dir = exercise(
+        tmp_path, (status,), coverages=(coverage,),
+        max_revisions=0 if status is TestStatus.FAILED else 2,
+    )
     assert result.stopping_reason is reason
     assert len(result.attempts) == 1
     assert events == ["generate_0", "runner_0", "coverage_0", "save_attempt_0", "save_result"]
@@ -186,8 +189,11 @@ def test_terminal_execution_outcomes_stop_after_saving(
     assert not (run_dir / "attempt_1").exists()
 
 
-def test_failing_assertion_is_retained_without_revision(tmp_path: Path) -> None:
-    result, _, run_dir = exercise(tmp_path, (TestStatus.FAILED,))
+def test_failing_assertion_is_retained_without_revision_when_budget_is_zero(tmp_path: Path) -> None:
+    result, _, run_dir = exercise(tmp_path, (TestStatus.FAILED,), max_revisions=0)
+    assert len(result.attempts) == 1
+    assert result.final_suite_attempt_index == 0
+    assert not (run_dir / "attempt_1").exists()
     assert result.stopping_reason is StopReason.TEST_FAILED
     assert "assert False" in result.attempts[0].generation.test_code
     assert result.attempts[0].generation.test_code == (
@@ -207,12 +213,18 @@ def test_model_error_saves_attempt_without_running(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "first_status", [TestStatus.EXECUTION_ERROR, TestStatus.TIMEOUT],
+    "first_status", [TestStatus.EXECUTION_ERROR, TestStatus.TIMEOUT, TestStatus.FAILED],
 )
-def test_only_recoverable_errors_get_a_revision(tmp_path: Path, first_status: TestStatus) -> None:
+def test_revisable_errors_get_a_revision(tmp_path: Path, first_status: TestStatus) -> None:
     result, events, run_dir = exercise(tmp_path, (first_status, TestStatus.PASSED))
     assert result.stopping_reason is StopReason.PASSED
     assert tuple(a.index for a in result.attempts) == (0, 1)
+    assert result.attempts[1].revision_trigger is {
+        TestStatus.EXECUTION_ERROR: RevisionTrigger.EXECUTION_ERROR,
+        TestStatus.TIMEOUT: RevisionTrigger.TIMEOUT,
+        TestStatus.FAILED: RevisionTrigger.TEST_FAILED,
+    }[first_status]
+    assert result.final_suite_attempt_index == 1
     assert result.attempts[1].prompt == build_revision_prompt(
         target=load_target(tmp_path / "target.py"), previous=result.attempts[0],
     )
@@ -248,7 +260,6 @@ def test_model_error_on_revision_stops_without_another_run(tmp_path: Path) -> No
 @pytest.mark.parametrize(
     ("second_status", "reason"),
     [
-        (TestStatus.FAILED, StopReason.TEST_FAILED),
         (TestStatus.RUNNER_ERROR, StopReason.RUNNER_ERROR),
         (TestStatus.PASSED, StopReason.COVERAGE_ERROR),
     ],
@@ -484,6 +495,7 @@ def test_suite_selection_after_coverage_revision(
     result, _, _ = exercise(
         tmp_path, (TestStatus.PASSED,) if status is None else (TestStatus.PASSED, status),
         target=repository_target, coverages=(CoverageResult(percent=0, missing_lines=(6,)),) * 2,
+        max_revisions=1 if status is TestStatus.FAILED else 2,
         model_error_at=1 if status is None else None,
     )
     assert len(result.attempts) == 2
@@ -600,3 +612,57 @@ def test_same_generated_suite_imports_fixed_and_buggy_packages(
     buggy_run_dir.mkdir()
     execution = runner(target=buggy, test_code=suite, attempt_dir=buggy_run_dir, timeout_seconds=15)
     assert execution.status is TestStatus.FAILED
+
+
+@pytest.mark.parametrize("max_revisions", [0, 1, 2])
+def test_persistent_failed_tests_respect_revision_budget(tmp_path: Path, max_revisions: int) -> None:
+    result, events, run_dir = exercise(
+        tmp_path, (TestStatus.FAILED,) * 3, max_revisions=max_revisions,
+    )
+    assert result.stopping_reason is StopReason.TEST_FAILED
+    assert len(result.attempts) == max_revisions + 1
+    assert result.final_suite_attempt_index == max_revisions
+    assert tuple(a.revision_trigger for a in result.attempts) == (
+        None, *((RevisionTrigger.TEST_FAILED,) * max_revisions),
+    )
+    assert sum(event.startswith("generate_") for event in events) == max_revisions + 1
+    assert not (run_dir / f"attempt_{max_revisions + 1}").exists()
+    for attempt in result.attempts:
+        assert "assert False" in attempt.generation.test_code
+        assert attempt.execution.test_path.read_text(encoding="utf-8") == attempt.generation.test_code
+
+
+def test_failed_revision_prompt_protects_assertions(tmp_path: Path) -> None:
+    result, _, _ = exercise(tmp_path, (TestStatus.FAILED, TestStatus.PASSED))
+    prompt = result.attempts[1].prompt
+    assert "Status: failed" in prompt
+    assert "stdout 0" in prompt and "stderr 0" in prompt
+    assert "independent evidence" in prompt
+    assert "If the cause is uncertain, keep the failing test unchanged" in prompt
+    assert "Never change an expected value solely to match the observed output" in prompt
+    assert "do not skip or xfail" in prompt
+    assert "assert False" in prompt
+    assert "do not change production code" in prompt
+
+
+def test_timeout_then_failed_uses_remaining_revision(tmp_path: Path) -> None:
+    result, _, _ = exercise(tmp_path, (TestStatus.TIMEOUT, TestStatus.FAILED, TestStatus.PASSED))
+    assert tuple(a.revision_trigger for a in result.attempts) == (
+        None, RevisionTrigger.TIMEOUT, RevisionTrigger.TEST_FAILED,
+    )
+    assert result.stopping_reason is StopReason.PASSED
+    assert result.final_suite_attempt_index == 2
+
+
+def test_failed_coverage_revision_uses_remaining_budget(tmp_path: Path, repository_target: TargetSource) -> None:
+    gaps = CoverageResult(percent=0, missing_lines=(6,))
+    result, _, _ = exercise(
+        tmp_path, (TestStatus.PASSED, TestStatus.FAILED, TestStatus.PASSED),
+        target=repository_target, coverages=(gaps, gaps, CoverageResult(percent=100)),
+    )
+    assert tuple(a.revision_trigger for a in result.attempts) == (
+        None, RevisionTrigger.COVERAGE_GAP, RevisionTrigger.TEST_FAILED,
+    )
+    assert result.attempts[1].coverage_gaps == ()
+    assert result.stopping_reason is StopReason.PASSED
+    assert result.final_suite_attempt_index == 2
