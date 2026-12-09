@@ -1,149 +1,161 @@
 # TestSprig
 
-TestSprig is a single-agent tool for generating Python unit tests and improving them with execution feedback. It uses an LLM to generate pytest tests, executes them, and revises tests based on execution errors. The system also collects code coverage and saves generated tests and results for inspection.
+TestSprig is a single-agent tool that generates `pytest` suites for Python code.
+It reads the target and relevant source context, asks a language model for tests,
+and runs them locally. The agent can use pytest output and coverage data to revise
+the suite up to twice. Each run saves the generated tests, feedback, and final
+suite selection.
 
-The **P0 MVP** supports standalone Python files. Support for larger repositories and formal evaluation against real bugs is planned for future development.
+## Install and configure
 
-## Requirements
+Use Python 3.12. Benchmark preparation also requires Git to create the pinned
+buggy and fixed checkouts. Run the commands from the TestSprig repository root.
 
-- Python 3.12
-- Dependencies pinned in `requirements.txt`
-
-Set up an environment and install the dependencies:
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+}
 ```
 
-On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`.
+If PowerShell blocks activation, use `.\.venv\Scripts\python.exe` in place of
+`python` after creating the environment.
 
-## Configuration
+**macOS or Linux**
 
-TestSprig uses an OpenAI-compatible API to generate tests. Copy `.env.example` to `.env` in the project root and fill in your API key, or set the following environment variables. Existing environment variables take precedence over `.env` values.
-
-| Variable | Description | Required |
-|---|---|---|
-| `TESTSPRIG_MODEL` | Model name | Yes |
-| `OPENAI_API_KEY` | API key for the model provider | Yes |
-| `OPENAI_BASE_URL` | Custom API endpoint | No |
-| `TESTSPRIG_MODEL_TIMEOUT_SECONDS` | Model request timeout (default: 60 seconds) | No |
-
-Create the configuration file from the project root. Skip the copy command if
-you already have a `.env` you want to keep.
-
-```powershell
-Copy-Item .env.example .env
-notepad .env
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+test -f .env || cp .env.example .env
 ```
 
-On macOS or Linux, use `cp .env.example .env` and open `.env` in a text editor.
-Replace `your-api-key` with your OpenAI API key. The example uses
-`gpt-4.1-mini` and the official OpenAI endpoint. The project loads `.env`
-automatically when loading model configuration. The `.env` file is Git-ignored;
-keep your key private and do not commit it.
+Set your provider's API key in `.env`. The [example configuration](.env.example)
+uses `gpt-4.1-mini` and OpenAI's endpoint. For another OpenAI-compatible provider,
+use its API key, model name, and Chat Completions base URL. Shell variables take
+precedence over `.env`. Keep credentials out of Git.
 
-If a variable is already set in your shell, its value takes precedence over
-`.env`. To use the values in `.env` instead, remove the overrides in the current
-PowerShell session:
+| Variable | Purpose |
+| --- | --- |
+| `TESTSPRIG_MODEL` | Required model name |
+| `OPENAI_API_KEY` | Required provider API key for live runs |
+| `OPENAI_BASE_URL` | Optional base URL. Defaults to `https://api.openai.com/v1`. |
+| `TESTSPRIG_MODEL_TIMEOUT_SECONDS` | Optional request timeout. Defaults to 60 seconds. |
 
-```powershell
-Remove-Item Env:TESTSPRIG_MODEL, Env:OPENAI_API_KEY, Env:OPENAI_BASE_URL, Env:TESTSPRIG_MODEL_TIMEOUT_SECONDS -ErrorAction SilentlyContinue
+## Generate tests
+
+Run the agent on the included standalone Python file.
+
+```bash
+python run_agent.py examples/quicksort.py
 ```
 
-On macOS or Linux, use `unset TESTSPRIG_MODEL OPENAI_API_KEY OPENAI_BASE_URL TESTSPRIG_MODEL_TIMEOUT_SECONDS`.
-Run the CLI as shown below; its output includes the run directory and stopping reason.
+Use `--output-dir` to change where the agent writes its run. The same example
+can be run with the one-shot baseline, which generates one suite with zero
+revisions.
 
-## Usage
-
-From the repository root, run:
-
-```powershell
-.venv\Scripts\python run_agent.py examples/quicksort.py
+```bash
+python evaluation/run_baseline.py examples/quicksort.py
 ```
 
-TestSprig reads the target file, generates pytest tests, and executes them. If the tests cannot run successfully, the agent can revise them up to two times based on execution feedback.
+**Repository targets.** The benchmark runner tests modules, functions, classes,
+and qualified methods in their repository context. It binds each case's Python
+interpreter and uses a separate checkout for each version. For custom repository
+integrations, use `load_repository_target` and pass the target environment's
+absolute `python_executable` to `run_tests`, as the
+[evaluator does](evaluation/run_evaluation.py). The standalone CLI can resolve
+a dotted target with `--repo`, but currently has no option to pass the required
+target interpreter, so use the benchmark runner or Python API for repository
+execution.
 
-The default test execution timeout is 60 seconds per attempt, with a maximum of two revisions.
+Generated tests execute Python code locally. Use a trusted checkout and an
+isolated environment for generated code.
 
-The CLI returns exit code 0 when the tests pass, 1 when tests fail, and 2 for other errors. If a generated test fails, the agent stops and keeps the failing test for inspection, since it may indicate a bug in the target code.
+## How feedback works
 
-## Output
+1. **Generate.** Read the Python target and build a prompt for the model.
+2. **Execute.** Run the generated suite with pytest under coverage.py. Each
+   attempt has a 60-second test timeout in the CLI and benchmark.
+3. **Revise or stop.** Execution errors, timeouts, and test failures can request
+   a revision. In repository mode, a passing suite can also be revised when
+   executable lines within the selected target are still uncovered. All triggers
+   share the same budget of two revisions after the initial generation.
 
-Each run creates a unique directory under `runs/`:
+For a failing test, the revision prompt asks the model to use independent
+evidence of intended behavior and preserve assertions that may reveal a bug.
+The model can still weaken a valid assertion. A coverage revision that ends
+with `TEST_FAILED` can also be selected after an earlier attempt passed.
+Use the attempt history to review what changed.
 
-```text
-runs/
-└── run_<unique-id>/
-    ├── result.json
-    ├── attempt_0/
-    │   ├── test_generated.py
-    │   ├── attempt.json
-    │   └── .coverage
-    ├── attempt_1/
-    │   └── ...
-    └── attempt_2/
-        └── ...
-```
+## Run the benchmark
 
-- `test_generated.py`: The generated pytest tests.
-- `attempt.json`: The prompt, generation result, execution feedback, and coverage for one attempt.
-- `result.json`: The final stopping reason, configuration, attempts, elapsed time, and token/API usage.
-- `.coverage`: Coverage data collected during test execution.
-
-Attempts 1 and 2 are created only if revisions are needed. Generated test files and coverage data may be absent if generation or execution fails.
-
-The `runs/` directory is Git-ignored.
-
-## Validate a target
-
-From the repository root:
-
-```python
-from testsprig.target import load_target
-
-target = load_target("examples/quicksort.py")
-print(target.path)
-print(target.definitions)
-```
-
-`load_target` accepts one existing, nonempty UTF-8 `.py` file with valid Python syntax. It reads the file without executing or modifying it and returns its source and top-level function/class names. A missing file, directory, unsupported extension, unreadable encoding, empty file, or syntax error raises `TargetValidationError`.
-
-The current scope is a simple standalone Python file. Resolving imports and dependencies across a repository is outside this foundation. Generated tests will later be written under the Git-ignored `runs/` directory. Run generated code only in a trusted or isolated environment.
-
-## Run tests
-
-Run the project's automated tests:
-
-```powershell
-.venv\Scripts\python -m pytest -q
-```
-
-On macOS or Linux, use `.venv/bin/python` instead.
-
-The tests cover target validation, shared data contracts, model configuration, test execution, coverage reporting, result persistence, and agent/CLI behavior.
-
-Most tests use fake or mocked dependencies and do not require an API key or network access.
-
-## P0 collaboration contract
-
-Before implementing the remaining modules, follow the public signatures, data
-types, stopping rules, and file ownership in [the interface contract](docs/interface_contract.md).
-Import shared types from `testsprig.contracts`. Contract checks run with the same
-pytest command above; agent implementation and integration checks remain pending.
-Continue using `load_target` and `TargetSource` from `testsprig.target`; the
-contract does not introduce a replacement target type. The document assigns
-the five workstreams and defines the shared boundaries for parallel development.
-
-## Benchmark evaluation
-
-Prepare and compare the pilot function and method cases from the repository root:
+The [main manifest](evaluation/cases.json) contains **36 buggy/fixed pairs from
+15 Python projects**. Start with the two pilot cases to try a function and a
+qualified method.
 
 ```bash
 python evaluation/prepare_cases.py --case tqdm-1 --case cachetools-bcf9e817
 python evaluation/run_evaluation.py --case tqdm-1 --case cachetools-bcf9e817
 ```
 
-Each evaluation saves both methods’ selected suites, fixed and buggy replay
-logs, per-case metrics and a summary table. The [evaluation guide](evaluation/README.md#reproduce-the-comparison)
-covers setup, full-benchmark commands, scoring denominators and detection review.
+To run all 36, omit `--case` from both commands. To run a subset, pass the same
+`--cases` path to both scripts. The following commands run `needs_revision`.
+
+```bash
+python evaluation/prepare_cases.py --cases evaluation/subsets/needs_revision.json
+python evaluation/run_evaluation.py --cases evaluation/subsets/needs_revision.json --output-dir runs/evaluation-needs-revision
+```
+
+The preparation script creates the pinned checkouts and case environments
+under `runs/benchmark/` by default. Reuse the same `--workspace` in both
+commands if you choose a different location. The three revision subsets are
+`clear_wins` (6 cases), `needs_revision` (15), and `revised_once` (77). Their
+membership comes from earlier screening runs. Report subset results separately
+from the main 36 cases.
+
+The evaluator gives both methods the same initial prompt and samples each
+initial suite independently. TestSprig can revise up to twice on the fixed
+checkout. Reference regression tests, the fix diff, the bug description, and
+the buggy checkout are excluded from generation and revision. The evaluator
+replays each method's selected suite unchanged on fixed and buggy. A bug
+detection is confirmed after review verifies that the suite passed on fixed
+and that the same test failed on buggy because of the target behavior.
+
+Each evaluation writes `summary.csv`, `case_results.csv`, and per-case run
+and replay logs. The [evaluation guide](evaluation/README.md#reproduce-the-comparison)
+covers scoring, mutation settings, and detection review. The
+[reviewed 36-case results](evaluation/results/README.md) describe an earlier
+run. The [updated feedback experiment in PR #17](https://github.com/AsherChen11/TestSprig/pull/17)
+reports 18/36 suites passing on fixed for TestSprig versus 4/36 for one-shot.
+Its bug-detection candidates still require review, and the independently
+sampled initial suites limit attribution to the feedback loop.
+
+## Read a run
+
+A standalone run creates `runs/run_<id>/` by default. Open `result.json` and
+follow `final_suite_attempt_index` to find the selected suite.
+
+| File | Contents |
+| --- | --- |
+| `result.json` | Final stopping reason, selected attempt, timing, and model usage |
+| `attempt_0/test_generated.py` | Initial pytest suite, if generation succeeded |
+| `attempt_0/attempt.json` | Prompt, generation result, pytest output, and coverage for the attempt |
+| `attempt_0/.coverage` | Raw coverage data, if collected |
+| `attempt_1/`, `attempt_2/` | Corresponding files for revisions, when attempted |
+
+The CLI returns `0` for `PASSED`, `1` for `TEST_FAILED`, and `2` for other
+stopping reasons or setup errors. `runs/` is Git-ignored.
+
+## Run the project tests
+
+```bash
+python -m pytest -q
+```
+
+The project tests cover target loading, model configuration, pytest execution,
+coverage, feedback decisions, result files, and benchmark scoring. They use
+local fixtures and fake or mocked model responses.
