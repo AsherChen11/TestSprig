@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "description": "Cases where TestSprig's selected suite beat the one-shot baseline (passes on fixed / detects the bug where the baseline did not) in the newest gpt-6-luna end-to-end run. See evaluation/README.md.",
+  "cases": [
+    {
+      "id": "croniter-de21a9da",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "croniter",
+        "fix_commit_url": "https://github.com/pallets-eco/croniter/commit/de21a9da88659b823f2b15dbd1011ab7d43dede7"
+      },
+      "repository": "https://github.com/pallets-eco/croniter.git",
+      "buggy_commit": "161e160d5d33b6adacc65d326654e16389a3b183",
+      "fixed_commit": "de21a9da88659b823f2b15dbd1011ab7d43dede7",
+      "target": {
+        "file": "src/croniter/croniter.py",
+        "symbol": "croniter._get_next_nearest_diff",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "src"
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "python-dateutil==2.9.0.post0",
+          "pytz==2024.1"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "src/croniter/tests/test_croniter.py"
+        ],
+        "node_ids": [
+          "src/croniter/tests/test_croniter.py::CroniterTest::test_first_of_march"
+        ]
+      },
+      "excluded_from_context": [
+        "src/croniter/tests/test_croniter.py"
+      ],
+      "bug_note": "Fix skipping first of March"
+    },
+    {
+      "id": "furl-cc6ce963",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "furl",
+        "fix_commit_url": "https://github.com/gruns/furl/commit/cc6ce963016397f35d64b7f78971c7e7c772210b"
+      },
+      "repository": "https://github.com/gruns/furl.git",
+      "buggy_commit": "f697e910a8292054db743e51ce4b04778d185fb1",
+      "fixed_commit": "cc6ce963016397f35d64b7f78971c7e7c772210b",
+      "target": {
+        "file": "furl/furl.py",
+        "symbol": "furl.port",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "orderedmultidict==1.0.1",
+          "six==1.16.0"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_furl.py"
+        ],
+        "node_ids": [
+          "tests/test_furl.py::TestFurl::test_ports"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_furl.py"
+      ],
+      "bug_note": "Fix a bug where the port sometimes wasn't inferred from known schemes. Thanks to Matt Dainty."
+    },
+    {
+      "id": "more-itertools-cd0a3a87",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "more-itertools",
+        "fix_commit_url": "https://github.com/more-itertools/more-itertools/commit/cd0a3a87d231033db06a3c222fe893025e398a86"
+      },
+      "repository": "https://github.com/more-itertools/more-itertools.git",
+      "buggy_commit": "7c1b6482a00cb9c1f76061c12be192ed5043e5ea",
+      "fixed_commit": "cd0a3a87d231033db06a3c222fe893025e398a86",
+      "target": {
+        "file": "more_itertools/more.py",
+        "symbol": "iterate",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_more.py"
+        ],
+        "node_ids": [
+          "tests/test_more.py::IterateTests::test_basic",
+          "tests/test_more.py::IterateTests::test_func_controls_iteration_stop",
+          "tests/test_more.py::IterateTests::test_runtime_error_keeps_to_raise"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_more.py"
+      ],
+      "bug_note": "Issue #707: fix ``iterate()`` to enable ``func`` to raise StopIteration"
+    },
+    {
+      "id": "pyparsing-73a8b553",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "pyparsing",
+        "fix_commit_url": "https://github.com/pyparsing/pyparsing/commit/73a8b553fb5fc50b3cb2e4b5b2b8652f8d997a29"
+      },
+      "repository": "https://github.com/pyparsing/pyparsing.git",
+      "buggy_commit": "49dbf490b79a39ada993bd2b531d91262e5f2c76",
+      "fixed_commit": "73a8b553fb5fc50b3cb2e4b5b2b8652f8d997a29",
+      "target": {
+        "file": "pyparsing/common.py",
+        "symbol": "pyparsing_common.as_datetime",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_unit.py"
+        ],
+        "node_ids": [
+          "tests/test_unit.py::Test02_WithoutPackrat::testCommonExpressions"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_unit.py"
+      ],
+      "bug_note": "Fractional seconds are scaled by 1000 instead of 1,000,000, so '30.45' seconds gives 449 microseconds instead of 450000."
+    },
+    {
+      "id": "tinydb-b412d8d7",
+      "pilot": false,
+      "source": {
+        "dataset": "GitHub history",
+        "project": "tinydb",
+        "fix_commit_url": "https://github.com/msiemens/tinydb/commit/b412d8d76c5da87d9d951b1e371bd820a1d2d7c2"
+      },
+      "repository": "https://github.com/msiemens/tinydb.git",
+      "buggy_commit": "058da250469df7ce04702bc6927656573d81906c",
+      "fixed_commit": "b412d8d76c5da87d9d951b1e371bd820a1d2d7c2",
+      "target": {
+        "file": "tinydb/database.py",
+        "symbol": "Table.upsert",
+        "kind": "method"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tests/test_tinydb.py"
+        ],
+        "node_ids": [
+          "tests/test_tinydb.py::test_upsert"
+        ]
+      },
+      "excluded_from_context": [
+        "tests/test_tinydb.py"
+      ],
+      "bug_note": "Fix: Return list of documents for upsert with missing document"
+    },
+    {
+      "id": "tqdm-1",
+      "pilot": true,
+      "source": {
+        "dataset": "BugsInPy",
+        "project": "tqdm",
+        "bug_id": 1
+      },
+      "repository": "https://github.com/tqdm/tqdm.git",
+      "buggy_commit": "8cc777fe8401a05d07f2c97e65d15e4460feab88",
+      "fixed_commit": "c0dcf39b046d1b4ff6de14ac99ad9a1b10487512",
+      "target": {
+        "file": "tqdm/contrib/__init__.py",
+        "symbol": "tenumerate",
+        "kind": "function"
+      },
+      "environment": {
+        "python": "3.12",
+        "python_path": [
+          "."
+        ],
+        "packages": [
+          "pytest==9.1.1",
+          "coverage==7.16.2",
+          "pynose==1.5.5"
+        ]
+      },
+      "reference_tests": {
+        "files": [
+          "tqdm/tests/tests_contrib.py"
+        ],
+        "node_ids": [
+          "tqdm/tests/tests_contrib.py::test_enumerate"
+        ]
+      },
+      "excluded_from_context": [
+        "tqdm/tests/tests_contrib.py"
+      ],
+      "bug_note": "The start argument is passed to tqdm instead of enumerate, so tenumerate(it, 42) does not count from 42."
+    }
+  ]
+}

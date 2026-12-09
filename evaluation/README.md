@@ -66,6 +66,66 @@ dropping new features, behavior that depends on the local machine (such as the
 system time zone), and failures that only concern an error message's wording.
 Reference tests that pass on both versions were removed from `node_ids`.
 
+### Revision subsets
+
+On the main benchmark, TestSprig rarely revises: most first suites either pass
+or contain a failing test, and a failing test stops the run without a
+revision. Both methods send the same first prompt, so TestSprig can only
+differ from the baseline through a revision. To study that path, three more
+case files in `subsets/` use the same format as `cases.json`:
+
+| File | Cases | Selection |
+| --- | :-: | --- |
+| `subsets/clear_wins.json` | 6 | TestSprig's selected suite beat the baseline in the newest `gpt-6-luna` end-to-end run |
+| `subsets/needs_revision.json` | 15 | TestSprig revised in at least half of its runs (excluding `clear_wins`) |
+| `subsets/revised_once.json` | 77 | TestSprig revised in at least one run (excluding `clear_wins`); contains `needs_revision` |
+
+The subsets were selected from TestSprig's own behavior, so they favor
+TestSprig by construction. Report each one separately and never pool it with
+the main 36.
+
+How the cases were found:
+
+1. We mined 119 more pure-Python projects the same way as the Git-history
+   cases above (at most 20 changed lines in one function, with a changed
+   regression test); 455 new targets reproduced on Python 3.12.
+2. We ran TestSprig (two revisions) on every candidate with `gpt-6-luna` and
+   again with `gpt-4.1-mini`, and ran the cases that revised several more
+   times, some end to end against the baseline. Each screening run replayed
+   TestSprig's first suite (which stands in for the baseline, since the prompt
+   is the same) and its final suite on both versions. Together with the
+   end-to-end runs of the main 36, that is 1,536 runs over 484 cases.
+3. Only 14% of runs revised. In screening, 70% of runs stopped at a failing
+   test and 29% passed on the first attempt. Of the revised runs, 56 improved
+   on the first suite
+   (from failing to passing on fixed, or from passing to detecting the bug),
+   123 ended the same and 36 ended worse.
+4. Cases were reviewed against the criteria above. `pygments-64226095` was
+   dropped because its buggy output matches the same strings, and
+   `pint-fcfcb0ee` and `python-pathspec-71320daf` because the fixes add
+   features.
+
+`clear_wins` (newest end-to-end run; detections not yet reviewed by hand):
+
+| Case | Target | Baseline | TestSprig | Win from revision |
+| --- | --- | --- | --- | :-: |
+| `croniter-de21a9da` | `croniter._get_next_nearest_diff` | execution error | detects | yes |
+| `pyparsing-73a8b553` | `pyparsing_common.as_datetime` | execution error | detects | yes |
+| `tqdm-1` | `tenumerate` | fails on fixed | detects | yes |
+| `furl-cc6ce963` | `furl.port` | execution error | passes on fixed | yes |
+| `more-itertools-cd0a3a87` | `iterate` | timeout | detects | no |
+| `tinydb-b412d8d7` | `Table.upsert` | execution error | detects | no |
+
+`pyparsing-73a8b553` and `tqdm-1` are also in the main 36. The last two won
+with one call each, so their win comes from sampling, not from revision.
+Across all runs, only 25 cases ever won through a revision, and most did not
+win again on a rerun.
+
+In the croniter cases, the package, its module and the class are all named
+`croniter`, and `croniter/__init__.py` rebinds the name from the module to the
+class. The first suite usually resolves `croniter.croniter` to the class and
+fails at collection with an `AttributeError`; the revision fixes the import.
+
 ### `cases.json` fields
 
 | Field | Meaning |
@@ -188,7 +248,16 @@ python evaluation/prepare_cases.py --case tqdm-1 --case cachetools-bcf9e817
 python evaluation/run_evaluation.py --case tqdm-1 --case cachetools-bcf9e817 --max-mutants 5
 ```
 
-Omit both case filters from both commands for the full manifest. Use the same
+Omit both case filters from both commands for the full manifest. To run a
+revision subset, pass its file to both commands and give it its own output
+directory:
+
+```bash
+python evaluation/prepare_cases.py --cases evaluation/subsets/clear_wins.json
+python evaluation/run_evaluation.py --cases evaluation/subsets/clear_wins.json --output-dir runs/evaluation-clear-wins
+```
+
+Use the same
 `--workspace` for preparation and evaluation. The evaluator prints its fresh
 run directory under `runs/evaluation/`. It records the case manifest entries,
 model settings and scoring limits in `settings.json`. Each case contains
