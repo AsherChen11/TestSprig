@@ -96,13 +96,35 @@ def test_max_revisions_cannot_stop_before_budget_is_exhausted(tmp_path: Path) ->
         make_run(tmp_path, attempts=(make_attempt(tmp_path, status=TestStatus.EXECUTION_ERROR),), reason=StopReason.MAX_REVISIONS)
 
 
-def test_failing_assertion_is_terminal_and_code_is_retained(tmp_path: Path) -> None:
+def test_failing_assertion_is_retained_when_revision_budget_is_zero(tmp_path: Path) -> None:
     failed = make_attempt(tmp_path, status=TestStatus.FAILED)
     failed = replace(failed, generation=replace(failed.generation, test_code="def test_bug():\n    assert False\n"))
-    result = make_run(tmp_path, attempts=(failed,), reason=StopReason.TEST_FAILED)
+    result = make_run(tmp_path, attempts=(failed,), reason=StopReason.TEST_FAILED, max_revisions=0)
     assert "assert False" in to_jsonable(result)["attempts"][0]["generation"]["test_code"]
-    with pytest.raises(ValueError, match="only execution_error and timeout"):
-        make_run(tmp_path, attempts=(failed, make_attempt(tmp_path, index=1)))
+    assert failed.next_revision_trigger is RevisionTrigger.TEST_FAILED
+
+
+def test_failed_attempt_can_be_revised_with_matching_trigger(tmp_path: Path) -> None:
+    failed = make_attempt(tmp_path, status=TestStatus.FAILED)
+    revised = replace(make_attempt(tmp_path, index=1), revision_trigger=RevisionTrigger.TEST_FAILED)
+    result = make_run(tmp_path, attempts=(failed, revised))
+    assert to_jsonable(result)["attempts"][1]["revision_trigger"] == "test_failed"
+    for trigger in (None, RevisionTrigger.TIMEOUT, RevisionTrigger.COVERAGE_GAP, RevisionTrigger.EXECUTION_ERROR):
+        with pytest.raises(ValueError, match="revision_trigger"):
+            make_run(tmp_path, attempts=(failed, replace(revised, revision_trigger=trigger)))
+    with pytest.raises(ValueError, match="revision limit"):
+        make_run(tmp_path, attempts=(failed, revised), max_revisions=0)
+
+
+def test_failed_attempts_can_exhaust_revision_budget(tmp_path: Path) -> None:
+    attempts = tuple(
+        replace(make_attempt(tmp_path, index=i, status=TestStatus.FAILED),
+                revision_trigger=RevisionTrigger.TEST_FAILED if i else None)
+        for i in range(3)
+    )
+    result = make_run(tmp_path, attempts=attempts, reason=StopReason.TEST_FAILED)
+    assert len(result.attempts) == 3
+    assert result.stopping_reason is StopReason.TEST_FAILED
 
 
 def test_generation_error_is_saved_without_execution(tmp_path: Path) -> None:
